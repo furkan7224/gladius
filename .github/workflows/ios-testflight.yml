@@ -61,6 +61,15 @@ jobs:
         id: s04
         run: npx cap sync ios
 
+      - name: Swift paketlerini indir (tekrar denemeli)
+        run: |
+          cd ios/App
+          for i in 1 2 3 4 5; do
+            xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App && exit 0
+            echo "Deneme $i başarısız, bekleniyor..."; sleep 20
+          done
+          exit 1
+
       - name: App Store Connect API anahtarını yaz
         id: s05
         run: |
