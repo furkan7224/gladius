@@ -85,7 +85,7 @@ function crowd3d(sc){const N=640,body=new T.InstancedMesh(new T.CapsuleGeometry(
 
 /* ---------- gladyatör teçhizatı ---------- */
 const STEEL=()=>new T.MeshStandardMaterial({color:'#d6dade',metalness:.75,roughness:.28}),BRONZE=()=>new T.MeshStandardMaterial({color:'#c08a3a',metalness:.7,roughness:.35});
-function gear(F,arm,team){const root=F.root,H=F.h,s=H/1.82,W=new T.Vector3(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0);
+function gear(F,arm,team,G){const root=F.root,H=F.h,s=H/1.82,W=new T.Vector3(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0);
  const bp=n=>{const b=root.getObjectByName(n);b.getWorldPosition(W);return W.clone()};
  const put=(boneN,mesh,pos,quat)=>{const b=root.getObjectByName(boneN);if(!b)return;F.g.parent.add(mesh);mesh.position.copy(pos);if(quat)mesh.quaternion.copy(quat);mesh.updateMatrixWorld(true);b.attach(mesh);mesh.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})};
  const red=new T.MeshStandardMaterial({color:team?'#9a2a20':'#2a4a7a',roughness:.7}),leather=new T.MeshStandardMaterial({color:'#5a3a22',roughness:.9}),cloth=new T.MeshStandardMaterial({color:'#e8dcc4',roughness:1});
@@ -100,6 +100,7 @@ function gear(F,arm,team){const root=F.root,H=F.h,s=H/1.82,W=new T.Vector3(),q=n
   const gd=new T.Mesh(new T.BoxGeometry(.09*s,.025*s,.045*s),BRONZE());gd.position.y=.07*s;wpn.add(gd);
   const curved=arm==='thraex',bl=new T.Mesh(new T.BoxGeometry(.055*s,.46*s,.012*s),STEEL());bl.position.y=.31*s;if(curved){bl.rotation.z=.18;bl.position.x=-.03*s}wpn.add(bl);
   const tp=new T.Mesh(new T.ConeGeometry(.039*s,.1*s,4),STEEL());tp.scale.z=.22;tp.rotation.y=Math.PI/4;tp.position.y=.59*s;if(curved){tp.rotation.z=.35;tp.position.x=-.08*s}wpn.add(tp)}
+ if(G&&G.blade&&arm!=='retiarius'&&arm!=='hoplomachus')blade(wpn,G.blade,s,arm==='thraex');
  put('hand_r',wpn,grip,q.setFromUnitVectors(Y,across));
  if(arm==='dimachaerus'){const h2=bp('hand_l'),m2=bp('middle_01_l'),i2=bp('index_01_l'),p2=bp('pinky_01_l');const w2=wpn.clone();put('hand_l',w2,h2.clone().addScaledVector(m2.clone().sub(h2).normalize(),.075*s),new T.Quaternion().setFromUnitVectors(Y,i2.clone().sub(p2).normalize()))}
  // kalkan
@@ -110,26 +111,61 @@ function gear(F,arm,team){const root=F.root,H=F.h,s=H/1.82,W=new T.Vector3(),q=n
  else if(arm==='hoplomachus'){const sh=new T.Mesh(new T.CylinderGeometry(.3*s,.3*s,.05*s,24),BRONZE());sh.rotation.x=Math.PI/2;const g2=new T.Group();g2.add(sh);put('spine_02',g2,fm.clone())}
  else if(arm==='retiarius'){const gal=new T.Mesh(new T.BoxGeometry(.06*s,.26*s,.22*s),BRONZE());const sh=bp('upperarm_l');put('upperarm_l',gal,sh.clone().add(new T.Vector3(.06*s,.12*s,0)))}
  // miğfer
- if(arm!=='retiarius'){const hd=bp('Head'),c=hd.clone().add(new T.Vector3(0,.105*s,.015*s)),hm=new T.Group(),met=arm==='secutor'?STEEL():BRONZE();
+ if(arm!=='retiarius'||(G&&G.helm)){const hd=bp('Head'),c=hd.clone().add(new T.Vector3(0,.105*s,.015*s)),hm=new T.Group(),met=G&&G.helm?HMAT(G.helm):arm==='secutor'?STEEL():BRONZE();
   const dome=new T.Mesh(new T.SphereGeometry(.15*s,20,14),met);dome.scale.set(1,arm==='secutor'?1.12:1.05,1.12);hm.add(dome);
   if(arm!=='secutor'){const brim=new T.Mesh(new T.CylinderGeometry(.22*s,.23*s,.02*s,24),met);brim.position.y=-.05*s;hm.add(brim);
    const grill=new T.Mesh(new T.SphereGeometry(.152*s,16,10,-.9,1.8,1.1,1.0),new T.MeshStandardMaterial({map:canvasTex(64,64,(g,w,h)=>{g.fillStyle='#2a2016';g.fillRect(0,0,w,h);g.strokeStyle='#b08040';g.lineWidth=3;for(let x=4;x<w;x+=10){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=4;y<h;y+=10){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}}),metalness:.4,roughness:.5,side:T.DoubleSide}));grill.scale.set(1.04,1.08,1.16);hm.add(grill);
    const crest=new T.Mesh(arm==='thraex'?new T.TorusGeometry(.13*s,.03*s,6,16,Math.PI*1.1):new T.BoxGeometry(.035*s,.16*s,.28*s),met);if(arm==='thraex'){crest.rotation.y=Math.PI/2;crest.position.y=.12*s}else crest.position.y=.17*s;hm.add(crest);
    if(arm==='hoplomachus'||arm==='murmillo'){const pl=new T.Mesh(new T.BoxGeometry(.03*s,.09*s,.3*s),new T.MeshStandardMaterial({color:team?'#b8281e':'#2a58a8',roughness:1}));pl.position.y=.29*s;hm.add(pl)}}
   else{for(const dx of[-.045,.045]){const e=new T.Mesh(new T.CircleGeometry(.018*s,10),new T.MeshBasicMaterial({color:'#000'}));e.position.set(dx*s,.02*s,.168*s);hm.add(e)}const fin=new T.Mesh(new T.BoxGeometry(.02*s,.06*s,.3*s),met);fin.position.y=.15*s;hm.add(fin)}
-  put('Head',hm,c)}
+  if(G&&G.helm)plume(hm,G.helm,s);put('Head',hm,c)}
  // manika (sağ kol), tozluk (sol bacak), kemer
  const tube=(a,b,r,mat,bone)=>{const d=b.clone().sub(a),L=d.length(),m=new T.Mesh(new T.CylinderGeometry(r,r*1.06,L,12,1,true),mat);m.material.side=T.DoubleSide;put(bone,m,a.clone().lerp(b,.5),new T.Quaternion().setFromUnitVectors(Y,d.normalize()))};
  const ribT=canvasTex(32,64,(g,w,h)=>{for(let y=0;y<h;y+=8){g.fillStyle=y%16?'#d8ccb0':'#b8a888';g.fillRect(0,y,w,8)}},[1,1]);
  tube(bp('lowerarm_r'),bp('hand_r'),.052*s,new T.MeshStandardMaterial({map:ribT,roughness:.9}),'lowerarm_r');
  if(arm!=='retiarius')tube(bp('calf_l').lerp(bp('foot_l'),.1),bp('foot_l').lerp(bp('calf_l'),.12),.058*s,BRONZE(),'calf_l');
  const pv=bp('pelvis'),belt=new T.Mesh(new T.TorusGeometry(.17*s,.03*s,8,24),new T.MeshStandardMaterial({color:'#b08a3a',metalness:.6,roughness:.4}));belt.rotation.x=Math.PI/2;belt.scale.set(1,.78,1);put('pelvis',belt,pv.clone().add(new T.Vector3(0,.07*s,0)));
+ if(G)customGear(F,G,s,bp,put,tube,wpn,team);
+}
+
+
+/* ---------- 1.1: özel gladyatör teçhizatı (Premium) ---------- */
+const GOLD=()=>new T.MeshStandardMaterial({color:'#e3b44c',metalness:.9,roughness:.22}),BLACK=()=>new T.MeshStandardMaterial({color:'#1b1a1c',metalness:.85,roughness:.3});
+function HMAT(k){return k==='mors'?BLACK():k==='aurea'||k==='galea'?GOLD():BRONZE()}
+function plume(hm,k,s){const col=k==='mors'?'#9e0d12':k==='aurea'?'#f3efe6':'#c22a1c',pm=new T.MeshStandardMaterial({color:col,roughness:1});
+ if(k==='aurea'){for(const dx of[-.09,.09]){const f=new T.Mesh(new T.CylinderGeometry(.012*s,.03*s,.34*s,8),pm);f.position.set(dx*s,.27*s,-.04*s);f.rotation.z=dx*1.4;hm.add(f)}}
+ else{const pl=new T.Mesh(new T.CylinderGeometry(.11*s,.11*s,.035*s,20,1,false,0,Math.PI),pm);pl.rotation.set(0,Math.PI/2,Math.PI/2);pl.position.y=.2*s;pl.scale.set(1,1,1.25);hm.add(pl);if(k==='mors'){const h1=new T.Mesh(new T.ConeGeometry(.03*s,.16*s,8),GOLD());h1.position.set(-.13*s,.12*s,0);h1.rotation.z=.7;hm.add(h1);const h2=h1.clone();h2.position.x=.13*s;h2.rotation.z=-.7;hm.add(h2)}}}
+function blade(w,k,s,curved){const old=w.children.filter(c=>c.geometry&&(c.geometry.type==='BoxGeometry'&&c.position.y>.2*s||c.geometry.type==='ConeGeometry'));old.forEach(c=>w.remove(c));
+ const long=k==='spatha'||k==='gallo'||k==='mors',L=(long?.62:.46)*s,
+  mat=k==='mors'?new T.MeshStandardMaterial({color:'#121012',metalness:.9,roughness:.18,emissive:'#5a0606',emissiveIntensity:.35}):k==='aurea'||k==='praet'?GOLD():STEEL();
+ const bl=new T.Mesh(new T.BoxGeometry((k==='mors'?.07:.055)*s,L,.012*s),mat);bl.position.y=.08*s+L/2;if(curved){bl.rotation.z=.18;bl.position.x=-.03*s}w.add(bl);
+ const tp=new T.Mesh(new T.ConeGeometry((k==='mors'?.05:.039)*s,.11*s,4),mat);tp.scale.z=.22;tp.rotation.y=Math.PI/4;tp.position.y=.08*s+L+.05*s;if(curved){tp.rotation.z=.35;tp.position.x=-.08*s}w.add(tp);
+ if(k==='mors'){const edge=new T.Mesh(new T.BoxGeometry(.012*s,L*.96,.016*s),new T.MeshBasicMaterial({color:'#ff3b2a'}));edge.position.copy(bl.position);edge.position.x+=.03*s;w.add(edge);const lt=new T.PointLight('#ff2a12',.35,.7*s);lt.position.y=.08*s+L*.6;w.add(lt);w.userData.mors=lt}
+ if(k==='praet'||k==='aurea'||k==='mors'){const gd=w.children.find(c=>c.geometry&&c.geometry.type==='BoxGeometry'&&c.position.y<.1*s&&c.position.y>.05*s);if(gd){gd.scale.set(1.6,1,1);gd.material=GOLD()}}}
+function scaleTex(dark){return canvasTex(128,128,(g,w,h)=>{g.fillStyle=dark?'#1a1818':'#5a3c16';g.fillRect(0,0,w,h);for(let y=0;y<h+8;y+=10)for(let x=(y/10%2)*8;x<w+16;x+=16){const gr=g.createRadialGradient(x,y,1,x,y,10);gr.addColorStop(0,dark?'#6a6a70':'#e8b45a');gr.addColorStop(1,dark?'#232226':'#7a5020');g.fillStyle=gr;g.beginPath();g.arc(x,y,8,0,Math.PI);g.fill()}},[3,3])}
+function customGear(F,G,s,bp,put,tube,wpn,team){const Y=new T.Vector3(0,1,0);
+ // gövde zırhı
+ const sp1=bp('spine_01'),sp3=bp('spine_03'),nk=bp('neck_01');
+ if(G.chest){const k=G.chest,dark=k==='mors',top=sp3.clone().lerp(nk,.35),bot=sp1.clone().add(new T.Vector3(0,-.04*s,0)),d=top.clone().sub(bot),L=d.length();
+  if(k==='segm'||k==='mors'){const n=5;for(let i=0;i<n;i++){const t=i/(n-1),r=(.165+.02*Math.sin(t*Math.PI))*s,band=new T.Mesh(new T.CylinderGeometry(r*1.02,r,L/n*1.05,20,1,true),dark?BLACK():STEEL());band.material.side=T.DoubleSide;band.scale.z=.78;const g=new T.Group();g.add(band);put('spine_02',g,bot.clone().lerp(top,(i+.5)/n),new T.Quaternion().setFromUnitVectors(Y,d.clone().normalize()))}
+   for(const side of['l','r']){const sh=new T.Mesh(new T.SphereGeometry(.11*s,14,10,0,Math.PI*2,0,Math.PI/2),dark?BLACK():STEEL());sh.scale.set(1,.55,1.1);const cv=bp('clavicle_'+side),ua=bp('upperarm_'+side);put('upperarm_'+side,sh,cv.clone().lerp(ua,.75).add(new T.Vector3(0,.05*s,0)))}
+   if(dark){const trim=new T.Mesh(new T.TorusGeometry(.17*s,.012*s,6,24),GOLD());trim.rotation.x=Math.PI/2;trim.scale.z=.78;put('spine_03',trim,top.clone())}}
+  else if(k==='squam'){const v=new T.Mesh(new T.CylinderGeometry(.175*s,.165*s,L*1.05,22,1,true),new T.MeshStandardMaterial({map:scaleTex(false),metalness:.6,roughness:.45,side:T.DoubleSide}));v.scale.z=.8;const g=new T.Group();g.add(v);put('spine_02',g,bot.clone().lerp(top,.5),new T.Quaternion().setFromUnitVectors(Y,d.clone().normalize()))}
+  else if(k==='pector'){const pl=new T.Mesh(new T.CylinderGeometry(.11*s,.11*s,.02*s,24),BRONZE());pl.rotation.x=Math.PI/2;const face=new T.Mesh(new T.SphereGeometry(.045*s,12,8),GOLD());face.position.y=.015*s;pl.add(face);put('spine_03',pl,sp3.clone().add(new T.Vector3(0,-.02*s,.17*s)));
+   for(const dx of[-.09,.09]){const st=new T.Mesh(new T.BoxGeometry(.03*s,.3*s,.01*s),new T.MeshStandardMaterial({color:'#4a2e18',roughness:.9}));st.position.set(dx*s,0,0);const g=new T.Group();g.add(st);put('spine_03',g,sp3.clone().add(new T.Vector3(dx*s,.05*s,.12*s)))}}}
+ // kollar ve bacaklar
+ const aM=G.chest==='mors'?BLACK:STEEL;
+ if(G.manica){tube(bp('upperarm_r'),bp('lowerarm_r'),.06*s,aM(),'upperarm_r');tube(bp('lowerarm_l'),bp('hand_l'),.052*s,aM(),'lowerarm_l')}
+ if(G.ocrea){tube(bp('calf_r').lerp(bp('foot_r'),.1),bp('foot_r').lerp(bp('calf_r'),.12),.058*s,G.chest==='mors'?BLACK():BRONZE(),'calf_r');const kn=new T.Mesh(new T.SphereGeometry(.06*s,12,8),GOLD());kn.scale.z=.5;put('calf_r',kn,bp('calf_r').add(new T.Vector3(0,0,.05*s)));const kn2=kn.clone();put('calf_l',kn2,bp('calf_l').add(new T.Vector3(0,0,.05*s)))}
+ if(G.balteus){const pv=bp('pelvis'),b=new T.Mesh(new T.CylinderGeometry(.2*s,.2*s,.09*s,24,1,true),GOLD());b.material.side=T.DoubleSide;b.scale.z=.8;put('pelvis',b,pv.clone().add(new T.Vector3(0,.07*s,0)));
+  for(let i=-2;i<=2;i++){const st=new T.Mesh(new T.BoxGeometry(.035*s,.22*s,.01*s),new T.MeshStandardMaterial({color:'#3a2414',roughness:.9}));const g=new T.Group();g.add(st);put('pelvis',g,pv.clone().add(new T.Vector3(i*.045*s,-.07*s,.16*s)))}}
+ if(G.cape){const cp=new T.Mesh(new T.PlaneGeometry(.42*s,.9*s,4,8),new T.MeshStandardMaterial({color:G.cape,roughness:1,side:T.DoubleSide}));cp.position.y=-.45*s;const g=new T.Group();g.add(cp);put('spine_03',g,bp('spine_03').add(new T.Vector3(0,.1*s,-.16*s)),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.12))}
 }
 
 /* ---------- dövüşçü ---------- */
 function fighter(sc,A,src,o){
- const root=skClone(src.scene);root.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(m.material){m.material=m.material.clone();if(o.tint)m.material.color.multiply(new T.Color(o.tint))}}});
- const bb=new T.Box3().setFromObject(root),h0=bb.max.y-bb.min.y,s=o.h/h0;root.scale.setScalar(s);
+ const root=skClone(src.scene);root.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(m.material){m.material=m.material.clone();if(o.tint)m.material.color.multiply(new T.Color(o.tint));if(o.skin&&m.name==='SuperHero_Male')m.material.color.multiply(new T.Color(o.skin))}}});
+ const bb=new T.Box3().setFromObject(root),h0=bb.max.y-bb.min.y,s=o.h/h0;root.scale.setScalar(s);if(o.bulk){root.scale.x*=o.bulk;root.scale.z*=o.bulk}
  const g=new T.Group();g.add(root);sc.add(g);
  const mx=new T.AnimationMixer(root),C=A.clips;const act=n=>{const a=mx.clipAction(C[n]);a.enabled=true;a.setEffectiveWeight(0);a.play();return a};
  const F={g,root,mx,x:0,z:0,vx:0,hp:100,state:'base',t:0,face:1,move:0,mvW:0,walkDir:1,base:{su:act('SwU'),sl:act('SwL'),wl:act('WalkL')},full:null,fullW:0,prev:null,prevW:0,
@@ -152,8 +188,8 @@ export function play(cfg){return new Promise(async res=>{
  const fill=new T.DirectionalLight('#a8bedc',.5);fill.position.set(10,8,20);sc.add(fill);
  const COL=colosseum(sc,A,cfg),crowdUpd=crowd3d(sc);
  const arm=cfg.arm||'murmillo',farm=cfg.foeArm||'thraex',H1=1.84,H2=1.88;
- const P=fighter(sc,A,A.hero,{h:H1}),E=fighter(sc,A,A.foe,{h:H2,tint:cfg.foeTint});
- gear(P,arm,1);gear(E,farm,0);
+ const MG=cfg.myGear||null,P=fighter(sc,A,A.hero,{h:MG&&MG.h||H1,skin:MG&&MG.skin,bulk:MG&&MG.bulk}),E=fighter(sc,A,A.foe,{h:H2,tint:cfg.foeTint});
+ gear(P,arm,1,MG);gear(E,farm,0,cfg.foeGear||null);
  const reachK=a=>a==='retiarius'||a==='hoplomachus'?1.18:1;P.rk=reachK(arm);E.rk=reachK(farm);P.shield=!['retiarius','dimachaerus'].includes(arm);E.shield=!['retiarius','dimachaerus'].includes(farm);
  // imparator
  const emp=fighter(sc,A,A.hero,{h:1.78,tint:'#e8dccc'});for(const k in emp.base)emp.base[k].setEffectiveWeight(0);
@@ -326,3 +362,18 @@ export function play(cfg){return new Promise(async res=>{
   if(S.flash>0){g.fillStyle=`rgba(255,240,210,${S.flash*.5})`;g.fillRect(0,0,D.W,D.H)}}
  window.__a3={P,E,S,IN,AI,press,attack,skipIntro,get dist(){return dist()}};
  raf=requestAnimationFrame(frame)})}
+
+/* ---------- 1.1: vitrin (yaratma ekranı önizlemesi) ---------- */
+export async function preview(host,cfg){let A;try{A=await assets()}catch(e){return null}
+ const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;
+ const cv=R.domElement;cv.style.cssText='width:100%;height:100%;display:block;touch-action:pan-y';host.appendChild(cv);
+ const sc=new T.Scene();sc.add(new T.HemisphereLight('#fff3dc','#6a5238',1.25));const k=new T.DirectionalLight('#ffe2b0',2.2);k.position.set(3,6,5);k.castShadow=true;sc.add(k);const rim=new T.DirectionalLight('#a8bedc',.9);rim.position.set(-4,3,-4);sc.add(rim);
+ const fl=new T.Mesh(new T.CircleGeometry(1.3,40),new T.MeshStandardMaterial({color:'#6b5338',roughness:1}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+ const cam=new T.PerspectiveCamera(30,1,.1,50);let P=null,yaw=.5,drag=null,raf=0,alive=true;
+ const build=c=>{if(P){sc.remove(P.g);P.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}const G=c.gear||{};P=fighter(sc,A,A.hero,{h:G.h||1.84,skin:G.skin,bulk:G.bulk});gear(P,c.arm||'murmillo',1,G);P.g.rotation.y=yaw};
+ build(cfg);
+ const fit=()=>{const w=host.clientWidth||300,h=host.clientHeight||400;R.setSize(w,h,false);cam.aspect=w/h;const H=(P&&P.h)||1.84;cam.position.set(0,H*.62,H*2.35/Math.min(1,cam.aspect*1.6));cam.lookAt(0,H*.52,0);cam.updateProjectionMatrix()};fit();
+ cv.addEventListener('pointerdown',e=>{drag=e.clientX});addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointermove',e=>{if(drag==null)return;yaw+=(e.clientX-drag)*.012;drag=e.clientX});
+ const clk=new T.Clock();const loop=()=>{if(!alive)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,clk.getDelta());if(drag==null)yaw+=dt*.35;if(P){P.g.rotation.y=yaw;P.mx.update(dt)}R.render(sc,cam)};loop();
+ const ro=new ResizeObserver(fit);ro.observe(host);
+ return{update(c){build(c);fit()},dispose(){alive=false;cancelAnimationFrame(raf);ro.disconnect();R.dispose();cv.remove()}}}
