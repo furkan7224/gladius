@@ -62,3 +62,6 @@ Kullanıcı 3D önizlemeyi reddetti ("amatör"). Premium gladyatör, oyundaki 20
 - AdMob Android app ca-app-pub-4370898434583301~3897637420 (geçiş /5102907880, ödüllü /7451392133)
 - Unity Ads: proje "Gladius Gladiator Arena"; iOS Game ID 800550830, Android 800550834;
   yerleşimler BP_Interstitial_iOS/BP_Rewarded_iOS, BP_Interstitial_Android/BP_Rewarded_Android
+- Meta uygulaması "Gladius": App ID 1493404622920608 (iOS bundle + Android paket eklendi; Android paket doğrulaması Play'de yayınlanınca geçer).
+- Kod: creator ekranı (21. kart), boy/kilo ölçeği (film.js mePh), Ölüm Vuruşu (film.js dblow), eşya ikonları, premium arena girişi (altın isim + lakap anonsu).
+- Kalan: Liftoff uygulamaları + AdMob aracılık gruplarına Gladius birimleri; Gemini görselleri (Ölüm Lejyonu kareleri, yüzler, kılıç).
