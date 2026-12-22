@@ -1,7 +1,7 @@
 // Gladius — gerçek zamanlı 3D sokak dövüşü (iskeletli modeller, gerçek animasyon)
-import * as T from './three.module.min.js';
-import {GLTFLoader} from './GLTFLoader.js';
-import {clone as skClone} from './SkeletonUtils.js';
+import * as T from '../js/three.module.min.js';
+import {GLTFLoader} from '../js/GLTFLoader.js';
+import {clone as skClone} from '../js/SkeletonUtils.js';
 import {SFX,ac,crowdStart,crowd,crowdStop,musicStart,musicStop,overlay,roar,freeMem} from './film.js';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t;
 export function ok(){try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}

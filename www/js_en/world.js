@@ -1,5 +1,5 @@
 // Gladius — birinci şahıs 3D Roma sokakları (yürünebilir dünya)
-import * as T from './three.module.min.js';
+import * as T from '../js/three.module.min.js';
 import {SFX,ac,crowdStart,crowd,crowdStop,musicStart,musicStop,overlay,nz,osc,roar,glow,txt,pnl,hbar,vbar,rrp,fpPut,load,img,GRAIN} from './film.js';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0];
 export function ok(){try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
