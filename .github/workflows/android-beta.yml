@@ -28,15 +28,10 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease
           ls -la app/build/outputs/bundle/release/
-      - name: İmzasız AAB'yi android-aab dalına koy
-        run: |
-          mkdir -p /tmp/out && cp android/app/build/outputs/bundle/release/app-release.aab /tmp/out/gladius-${{ github.run_number }}-unsigned.aab
-          git config user.name "aab-bot"; git config user.email "aab-bot@users.noreply.github.com"
-          git fetch origin android-aab || true
-          git switch --orphan android-aab-new
-          git rm -rf -q . || true
-          cp /tmp/out/*.aab .
-          echo "${{ github.run_number }}" > SURUM.txt
-          git add *.aab SURUM.txt
-          git commit -q -m "AAB ${{ github.run_number }} (imzasız) [skip ci]"
-          git push -f origin HEAD:android-aab
+      - name: İmzasız AAB'yi çıktı olarak sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: gladius-aab-${{ github.run_number }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+          compression-level: 0
