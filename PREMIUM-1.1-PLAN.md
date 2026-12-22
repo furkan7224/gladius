@@ -65,3 +65,6 @@ Kullanıcı 3D önizlemeyi reddetti ("amatör"). Premium gladyatör, oyundaki 20
 - Meta uygulaması "Gladius": App ID 1493404622920608 (iOS bundle + Android paket eklendi; Android paket doğrulaması Play'de yayınlanınca geçer).
 - Kod: creator ekranı (21. kart), boy/kilo ölçeği (film.js mePh), Ölüm Vuruşu (film.js dblow), eşya ikonları, premium arena girişi (altın isim + lakap anonsu).
 - Kalan: Liftoff uygulamaları + AdMob aracılık gruplarına Gladius birimleri; Gemini görselleri (Ölüm Lejyonu kareleri, yüzler, kılıç).
+- Liftoff: "Gladius iOS" app 6b2a8fccaee1d29700604442; GLADIUS_INTER-6941811, GLADIUS_REWARDED-5995420 (in-app bidding açık).
+- AdMob aracılık: Gladius iOS geçiş ve ödüllü birimleri "iOS Geçiş/Ödüllü - Unity Liftoff" gruplarına eklendi, Unity + Liftoff eşlemeleri yapıldı.
+- Android aracılık (Liftoff Android app + Android gruplar) Gladius Android yayına yaklaşınca yapılacak.
