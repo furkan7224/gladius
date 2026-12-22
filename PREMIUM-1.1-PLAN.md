@@ -55,3 +55,10 @@ Kullanıcı 3D önizlemeyi reddetti ("amatör"). Premium gladyatör, oyundaki 20
 - Hedef: 23 Ara akşamı Apple'a gönderilebilir.
 - Reklam (AdMob+Unity+Liftoff), RevenueCat, App Store ürünleri, Meta dahil.
 - arena3d.js değişiklikleri (customGear/preview) KULLANILMAYACAK; sadece doku yolu düzeltmesi kalabilir.
+
+## Reklam / satın alma kimlikleri (22 Ara)
+- RevenueCat: proje 1a839281, iOS app appa49ced6e34, SDK anahtarı www/iap.js içinde.
+- AdMob iOS app ca-app-pub-4370898434583301~7102385268 (geçiş /5294479577, ödüllü /6449301655)
+- AdMob Android app ca-app-pub-4370898434583301~3897637420 (geçiş /5102907880, ödüllü /7451392133)
+- Unity Ads: proje "Gladius Gladiator Arena"; iOS Game ID 800550830, Android 800550834;
+  yerleşimler BP_Interstitial_iOS/BP_Rewarded_iOS, BP_Interstitial_Android/BP_Rewarded_Android
