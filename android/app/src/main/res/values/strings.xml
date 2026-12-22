@@ -4,7 +4,7 @@
     <string name="title_activity_main">Gladius</string>
     <string name="package_name">com.gulergamestudios.gladius</string>
     <string name="custom_url_scheme">com.gulergamestudios.gladius</string>
-    <string name="facebook_app_id">__META_APP_ID__</string>
-    <string name="facebook_client_token">__META_CLIENT_TOKEN__</string>
+    <string name="facebook_app_id">1493404622920608</string>
+    <string name="facebook_client_token">7047144d6270717e07a802554d8e955d</string>
     <string name="admob_app_id">ca-app-pub-4370898434583301~3897637420</string>
 </resources>

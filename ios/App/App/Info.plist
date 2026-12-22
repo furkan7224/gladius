@@ -30,11 +30,11 @@
 	<key>FacebookAdvertiserIDCollectionEnabled</key>
 	<true/>
 	<key>FacebookAppID</key>
-	<string>__META_APP_ID__</string>
+	<string>1493404622920608</string>
 	<key>FacebookAutoLogAppEventsEnabled</key>
 	<true/>
 	<key>FacebookClientToken</key>
-	<string>__META_CLIENT_TOKEN__</string>
+	<string>7047144d6270717e07a802554d8e955d</string>
 	<key>FacebookDisplayName</key>
 	<string>Gladius</string>
 	<key>GADApplicationIdentifier</key>
