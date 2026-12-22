@@ -7,7 +7,7 @@
   if(!(cap&&cap.isNativePlatform&&cap.isNativePlatform()))return;
 
   /* RevenueCat herkese açık SDK anahtarları (gizli değildir) */
-  var RC_KEYS={ios:'RC_IOS_KEY',android:'RC_ANDROID_KEY'};
+  var RC_KEYS={ios:'appl_OeTGAvwibaJzkVOYIyPFvkyodRK',android:'RC_ANDROID_KEY'};
 
   var BASE='com.gulergamestudios.gladius.';
   var PRODUCTS=[
