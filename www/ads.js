@@ -7,8 +7,8 @@
   var TEST = true;
   var IDS = {
     /* uygulama kimlikleri: Android strings.xml admob_app_id, iOS Info.plist GADApplicationIdentifier */
-    android: { inter: '__ADMOB_A_INTER__', rewarded: '__ADMOB_A_REWARDED__' },  /* Gladius Android */
-    ios:     { inter: '__ADMOB_I_INTER__', rewarded: '__ADMOB_I_REWARDED__' }  /* Gladius iOS */
+    android: { inter: 'ca-app-pub-4370898434583301/5102907880', rewarded: 'ca-app-pub-4370898434583301/7451392133' },  /* Gladius Android */
+    ios:     { inter: 'ca-app-pub-4370898434583301/5294479577', rewarded: 'ca-app-pub-4370898434583301/6449301655' }  /* Gladius iOS */
   };
 
   function cap(){ return window.Capacitor; }
