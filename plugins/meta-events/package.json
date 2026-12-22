@@ -1,0 +1,9 @@
+{
+  "name": "capacitor-meta-events",
+  "version": "1.0.0",
+  "description": "Meta (Facebook) SDK: uygulama açılışı ve olayları (reklam ölçümü için)",
+  "main": "dist/plugin.js",
+  "files": ["dist/", "ios/Sources", "android/src/main/", "android/build.gradle", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" }, "android": { "src": "android" } },
+  "peerDependencies": { "@capacitor/core": ">=8.0.0" }
+}

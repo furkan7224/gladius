@@ -9,8 +9,12 @@ android {
 
 apply from: "../capacitor-cordova-android-plugins/cordova.variables.gradle"
 dependencies {
+    implementation project(':capacitor-community-admob')
+    implementation project(':capacitor-community-in-app-review')
     implementation project(':capacitor-splash-screen')
     implementation project(':capacitor-status-bar')
+    implementation project(':revenuecat-purchases-capacitor')
+    implementation project(':capacitor-meta-events')
 
 }
 

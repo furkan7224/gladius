@@ -1,0 +1,9 @@
+{
+  "name": "capacitor-ad-mediation",
+  "version": "1.0.0",
+  "description": "AdMob mediasyon adaptörleri (iOS): Unity Ads ve Liftoff Monetize. Android adaptörleri app/build.gradle'da.",
+  "main": "index.js",
+  "files": ["ios/Sources", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": ">=8.0.0" }
+}
