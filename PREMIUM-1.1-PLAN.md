@@ -70,3 +70,5 @@ Kullanıcı 3D önizlemeyi reddetti ("amatör"). Premium gladyatör, oyundaki 20
 - Android aracılık (Liftoff Android app + Android gruplar) Gladius Android yayına yaklaşınca yapılacak.
 - 22 Ara akşam: Ölüm Lejyonu 8 dövüş karesi üretildi (Gemini, kendi çıktısından poz değiştirme yöntemi işe yarıyor; insan fotoğrafı düzenleme reddediliyor). img/atlas/duel_gZ.webp + img/lg/gZ.webp, film.js'e "duel/gZ" kaydı (meta gM'den). Ana ekran premium vitrini kullanıcı onaylı ("böyle kalsın").
 - Kalan görsel: dövmeli varyant (gZt), silahsız/yumruk kareleri (şimdilik uM), clinch kareleri, premium yüzler, antrenman sahneleri.
+- 22 Ara 21:45: Dövmeli set gZt bitti, antrenmanda boy ölçeği (film.js HSC + mePh) eklendi. Silahsız zırhlı set (uZ, duel/uM yerine 17 kare) başladı: /home/claude/gl_gem/out/mors_u/u0.png (gard), u1.png (yumruk). Gemini sınıra takıldı.
+  Kalan uZ pozları: 4 geri çekilme, 5 yerde yatma, 6 zafer (iki yumruk havada), 7 tutmaya uzanma, 12 eğilip kaçma, 14 aparkat, 16 tekme. Eşleme: 2,8,9,11,15→u1; 3→u0; 10→u14; 13→u4. Sonra uZ atlası (702x727, 4 sütun) + film.js "duel/uZ" + premium.js CSPR.u='uZ' (+ UFOR).
