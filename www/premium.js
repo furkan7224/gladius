@@ -119,8 +119,8 @@ setTimeout(()=>{try{if(S)applyAll()}catch(e){}},800);
    Özel gladyatör ligdeki 0. sıranın (Felix “Çaylak”) yerini alır; tanımı kariyerde S.cust içinde saklanır.
    Görsel set: Ölüm Lejyonu Murmillo (CSPR). Gemini kareleri gelene kadar mevcut Murmillo seti (gM/uM) kullanılır. */
 const SLOT=0,FELIX={...GL[SLOT],ph:{...GL[SLOT].ph}};
-const CSPR={spr:'gZ',u:'uM',tat:'gZ',tatU:'uM'};   /* Ölüm Lejyonu seti (img/atlas/duel_gZ, img/lg/gZ); dövmeli set eklenince tat:'gZt' */
-try{SPRSZ.gZ=[614,689];UFOR.gZ='uM'}catch(e){}   /* yeni atlaslar eklenince: gZ/uZ (zırhlı) · gZt/uZt (dövmeli) */
+const CSPR={spr:'gZ',u:'uM',tat:'gZt',tatU:'uM'};   /* Ölüm Lejyonu seti (img/atlas/duel_gZ, img/lg/gZ); dövmeli set eklenince tat:'gZt' */
+try{SPRSZ.gZ=SPRSZ.gZt=[614,689];UFOR.gZ=UFOR.gZt='uM'}catch(e){}   /* yeni atlaslar eklenince: gZ/uZ (zırhlı) · gZt/uZt (dövmeli) */
 const FACES=[];  /* 'prem/f1'… Gemini yüzleri eklenince doldurulacak */
 const ORIG=EN?['Rome','Gaul','Germania','Thrace','Hispania','Britannia','Nubia','Egypt','Greece','Cappadocia','Dacia','Carthage','Syria','Scythia']
  :['Roma','Galya','Germania','Trakya','Hispania','Britannia','Nubya','Mısır','Yunanistan','Kapadokya','Dakya','Kartaca','Suriye','İskit'];
@@ -175,9 +175,11 @@ function gearIco(){if(!S)return{};lifeInit();const ak=['galea','manica','balteus
 const _g3load=g3load;
 g3load=async function(){const G=await _g3load.apply(this,arguments);if(!G)return G;
  const mine=()=>S&&S.mode==='lig'&&S.cust&&S.me===SLOT;
+ const hs=cfg=>cfg&&mine()?{...cfg,heroScale:GL[SLOT].ph.h,mePh:GL[SLOT].ph}:cfg;
  const extra=()=>({...(mine()?{mePh:GL[SLOT].ph}:{}),...(isPrem()?{deathBlow:true}:{}),...gearIco()});
  return{...G,
-  chore:cfg=>G.chore(cfg&&cfg.kind==='duel'?{...cfg,...extra()}:cfg),
+  chore:cfg=>G.chore(cfg&&cfg.kind==='duel'?{...cfg,...extra()}:hs(cfg)),
+  train:cfg=>G.train(hs(cfg)),
   arenaIntro:cfg=>G.arenaIntro(isPrem()&&cfg?{...cfg,mePrem:true,meNick:(mine()?S.cust.nick:cfg.meNick),premLine:L('İmparatorun huzurunda… efsane arenaya giriyor!','Before the Emperor… the legend enters the arena!')}:cfg)}};
 /* lig maç kartı: kuşanılan eşyaların küçük ikonları */
 function gearRow(){if(!S)return'';lifeInit();const it=[{i:WPNS[S.wpn||0].img,n:WPNS[S.wpn||0].n},...Object.keys(S.armr).filter(k=>ARMR[k]).map(k=>({i:ARMR[k].img,n:ARMR[k].n}))];
