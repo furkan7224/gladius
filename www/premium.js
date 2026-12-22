@@ -111,6 +111,78 @@ const _newDay=newDay;newDay=function(){const r=_newDay.apply(this,arguments);try
 document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{try{if(S)applyAll()}catch(e){}},500));
 setTimeout(()=>{try{if(S)applyAll()}catch(e){}},800);
 
+/* ---------- KENDİ SAVAŞÇINI YARAT (premium) ----------
+   Özel gladyatör ligdeki 0. sıranın (Felix “Çaylak”) yerini alır; tanımı kariyerde S.cust içinde saklanır.
+   Görsel set: Ölüm Lejyonu Murmillo (CSPR). Gemini kareleri gelene kadar mevcut Murmillo seti (gM/uM) kullanılır. */
+const SLOT=0,FELIX={...GL[SLOT],ph:{...GL[SLOT].ph}};
+const CSPR={spr:'gM',u:'uM',tat:'gM',tatU:'uM'};   /* yeni atlaslar eklenince: gZ/uZ (zırhlı) · gZt/uZt (dövmeli) */
+const FACES=[];  /* 'prem/f1'… Gemini yüzleri eklenince doldurulacak */
+const ORIG=EN?['Rome','Gaul','Germania','Thrace','Hispania','Britannia','Nubia','Egypt','Greece','Cappadocia','Dacia','Carthage','Syria','Scythia']
+ :['Roma','Galya','Germania','Trakya','Hispania','Britannia','Nubya','Mısır','Yunanistan','Kapadokya','Dakya','Kartaca','Suriye','İskit'];
+const STY={gures:{n:L('Güreşçi','Wrestler'),d:L('Tut, kaldır, yere çal.','Grab, lift, slam.'),sk:{pale:16,yer:6},st:{str:4}},
+ bjj:{n:'BJJ',d:L('Yerde boğ, kilitle, teslim al.','Choke, lock and submit on the ground.'),sk:{yer:16,pank:8},st:{agi:2}},
+ boks:{n:L('Boksör','Boxer'),d:L('Seri yumruk, hızlı ayak.','Fast hands, fast feet.'),sk:{pugil:16},st:{agi:4}},
+ kick:{n:L('Kickboksçu','Kickboxer'),d:L('Uzun tekmeler, sert dirsekler.','Long kicks, hard elbows.'),sk:{tekme:16,pugil:5},st:{str:2,agi:2}},
+ denge:{n:L('Dengeli','Balanced'),d:L('Her şeyden biraz.','A bit of everything.'),sk:{pale:5,yer:5,pugil:5,tekme:5,pank:4},st:{end:3}}};
+const SKEY={gures:'saldırgan',bjj:'kurnaz',boks:'dengeli',kick:'saldırgan',denge:'dengeli'};
+function custDef(c){const h=c.h,kg=c.kg,bmi=kg/((h/100)**2);
+ return{n:c.n,nick:c.nick,arm:'murmillo',spr:c.tat?CSPR.tat:CSPR.spr,u:c.tat?CSPR.tatU:CSPR.u,
+  ph:{h:+(1+(h-185)/100).toFixed(3),w:+Math.min(1.45,.98+(bmi-23.6)*.015).toFixed(3)},
+  sty:SKEY[c.sty]||'dengeli',t:FELIX.t,pow:.25+Math.max(0,(kg-90)/400),spd:Math.max(.8,Math.min(1.1,.86+(bmi-25)*.005)),hp:Math.max(0,Math.round((kg-90)/28)),
+  from:c.from,boy:(h/100).toFixed(2).replace('.',',')+' m',kg,q:c.q||L('Bu kumda adımı herkes öğrenecek.','Everyone on this sand will learn my name.'),cust:1}}
+function custApply(c){Object.assign(GL[SLOT],FELIX,{ph:{...FELIX.ph}});if(c)Object.assign(GL[SLOT],custDef(c))}
+/* yüklenen kariyer özel savaşçıyla mı? */
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.cust&&x.me===SLOT)custApply(x.cust)}catch(e){}
+const _start=start;start=function(data){const r=_start.apply(this,arguments);try{custApply(S&&S.cust&&S.me===SLOT?S.cust:null)}catch(e){}return r};
+/* seçim ekranı: 21. kart */
+const _pickRender=pickRender;
+pickRender=function(){custApply(null);_pickRender.apply(this,arguments);const gr=document.querySelector('.pkgrid');if(!gr)return;
+ const b=document.createElement('button');b.className='pkcust';b.innerHTML=`<span class="pkcrown">👑</span><b>${L('Kendi Savaşçını Yarat','Create Your Own Warrior')}</b><small>${isPrem()?L('Efsane Gladyatör','Legendary Gladiator'):'Premium'}</small>`;
+ b.onclick=async()=>{if(!isPrem()){await premStore('premium');if(!isPrem())return}creator()};gr.prepend(b)};
+function face(i){return FACES.length?FACES[i%FACES.length]:null}
+async function creator(){const c={n:'',nick:'',from:ORIG[0],h:200,kg:130,tat:1,sty:'gures',face:0};let err='';
+ for(;;){const fc=FACES.length?`<div class="crf">${FACES.map((f,i)=>`<button type="button" data-f="${i}" class="${i===c.face?'on':''}"><img src="${IMG(f)}" alt=""></button>`).join('')}</div>`:'';
+  const pr=modal(`<div class="crx"><h2>👑 ${L('Kendi Savaşçını Yarat','Create Your Own Warrior')}</h2><p class="note">${L('Ölüm Lejyonu zırhıyla, mağazadaki tüm kılıç ve zırhlar kuşanılı olarak arenaya çıkarsın.','You enter the arena in Death Legion armour with every sword and armour from the store equipped.')}</p>
+  ${fc}<label>${L('Adı','Name')}<input id="crN" maxlength="18" value="${esc(c.n)}" autocomplete="off" spellcheck="false"></label>
+  <label>${L('Lakabı','Nickname')}<input id="crK" maxlength="20" value="${esc(c.nick)}" autocomplete="off" spellcheck="false" placeholder="${L('Örn. Kara Yıldırım','e.g. Black Thunder')}"></label>
+  <label>${L('Uyruğu','Origin')}<select id="crO">${ORIG.map(o=>`<option${o===c.from?' selected':''}>${o}</option>`).join('')}</select></label>
+  <label>${L('Boy','Height')} <b id="crHv">${(c.h/100).toFixed(2)} m</b><input id="crH" type="range" min="170" max="220" value="${c.h}"></label>
+  <label>${L('Kilo','Weight')} <b id="crWv">${c.kg} kg</b><input id="crW" type="range" min="80" max="190" value="${c.kg}"></label>
+  <label class="crt"><input id="crT" type="checkbox"${c.tat?' checked':''}> ${L('Dövmeler: kolda Roma kartalı ve defne, uyluklarda Kelt düğümü','Tattoos: Roman eagle and laurel on the arm, Celtic knots on the thighs')}</label>
+  <div class="crs">${Object.keys(STY).map(k=>`<button type="button" data-s="${k}" class="${k===c.sty?'on':''}"><b>${STY[k].n}</b><small>${STY[k].d}</small></button>`).join('')}</div>
+  <p class="nme" id="crE">${esc(err)}</p></div>`,[L('Arenaya çık','Enter the arena'),L('Geri','Back')],{cls:'nmw crw'});
+  const m=document.querySelector('#mod'),rd=()=>{c.n=$('#crN').value;c.nick=$('#crK').value;c.from=$('#crO').value;c.h=+$('#crH').value;c.kg=+$('#crW').value;c.tat=$('#crT').checked?1:0};
+  $('#crH').oninput=e=>$('#crHv').textContent=(e.target.value/100).toFixed(2)+' m';$('#crW').oninput=e=>$('#crWv').textContent=e.target.value+' kg';
+  m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{c.sty=b.dataset.s;m.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b))});
+  m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{c.face=+b.dataset.f;m.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b))});
+  const i=await pr;rd();if(i===1)return;
+  c.n=c.n.replace(/\s+/g,' ').trim();c.nick=c.nick.replace(/\s+/g,' ').trim();
+  if(c.n.length<2){err=L('İsim en az 2 harf olmalı.','Name must be at least 2 letters.');continue}
+  if(!/^[\p{L}][\p{L}' .-]*$/u.test(c.n)||(c.nick&&!/^[\p{L}][\p{L}' .-]*$/u.test(c.nick))){err=L('Sadece harf, boşluk, kesme ve tire kullanabilirsin.','Use only letters, spaces, apostrophes and hyphens.');continue}
+  if(GL.some((x,k)=>k!==SLOT&&x.n.toLocaleLowerCase('tr')===c.n.toLocaleLowerCase('tr'))){err=L('Bu isim ligde başka bir gladyatöre ait.','That name belongs to another gladiator in the league.');continue}
+  if(!c.nick)c.nick=L('Efsane','Legend');err='';break}
+ custApply(c);newGameLig(SLOT,c.n);
+ S.cust={...c};const ST=STY[c.sty];for(const k in ST.sk)S.sk[k]=(S.sk[k]||0)+ST.sk[k];for(const k in ST.st)S[k]=(S[k]||0)+ST.st[k];
+ S.str+=4;S.end+=3;S.health=100;applyAll();save();try{render()}catch(e){}}
+/* sahneye özel ayarlar: boy/kilo ölçeği, Ölüm Vuruşu, eşya ikonları, arena girişi */
+const imgURL=k=>{try{return IMG(k)}catch(e){return''}};
+function gearIco(){if(!S)return{};lifeInit();const ak=['galea','manica','balteus','ocrea'].find(k=>S.armr[k]);return{wIco:imgURL(WPNS[S.wpn||0].img),aIco:ak?imgURL(ARMR[ak].img):''}}
+const _g3load=g3load;
+g3load=async function(){const G=await _g3load.apply(this,arguments);if(!G)return G;
+ const mine=()=>S&&S.mode==='lig'&&S.cust&&S.me===SLOT;
+ const extra=()=>({...(mine()?{mePh:GL[SLOT].ph}:{}),...(isPrem()?{deathBlow:true}:{}),...gearIco()});
+ return{...G,
+  chore:cfg=>G.chore(cfg&&cfg.kind==='duel'?{...cfg,...extra()}:cfg),
+  arenaIntro:cfg=>G.arenaIntro(isPrem()&&cfg?{...cfg,mePrem:true,meNick:(mine()?S.cust.nick:cfg.meNick),premLine:L('İmparatorun huzurunda… efsane arenaya giriyor!','Before the Emperor… the legend enters the arena!')}:cfg)}};
+/* lig maç kartı: kuşanılan eşyaların küçük ikonları */
+function gearRow(){if(!S)return'';lifeInit();const it=[{i:WPNS[S.wpn||0].img,n:WPNS[S.wpn||0].n},...Object.keys(S.armr).filter(k=>ARMR[k]).map(k=>({i:ARMR[k].img,n:ARMR[k].n}))];
+ return `<div class="gearrow" aria-label="${L('Kuşandıkların','Equipped')}">${it.map(x=>`<img src="${IMG(x.i)}" alt="${esc(x.n)}" title="${esc(x.n)}">`).join('')}${isPrem()?`<span>🔥 ${L('Ölüm Vuruşu','Death Blow')}</span>`:''}</div>`}
+const _ligIntro=ligIntro;let inIntro=0;
+ligIntro=async function(){inIntro=1;try{return await _ligIntro.apply(this,arguments)}finally{inIntro=0}};
+const _ligCard=ligCard;ligCard=function(id){const h=_ligCard.apply(this,arguments);return inIntro?h+gearRow():h};
+/* altın isim: lig tablosu/kartlarda özel savaşçının adı */
+window.GL_CUST=()=>S&&S.cust?{...S.cust}:null;
+
 /* ---------- stil ---------- */
-const st=document.createElement('style');st.textContent=`.pmhero{border:1px solid #e9c77b;box-shadow:0 0 24px rgba(233,199,123,.35)}.pmfocus{outline:2px solid #e9c77b}.pmtag{font-style:normal;font-size:11px;background:#e9c77b;color:#2a1a0a;border-radius:9px;padding:1px 7px;margin-left:6px;vertical-align:middle}.pmbtn{display:block;width:100%;margin:6px 0 10px}.pmfine{font-size:11px;opacity:.75}`;document.head.appendChild(st);
+const st=document.createElement('style');st.textContent=`.pmhero{border:1px solid #e9c77b;box-shadow:0 0 24px rgba(233,199,123,.35)}.pmfocus{outline:2px solid #e9c77b}.pmtag{font-style:normal;font-size:11px;background:#e9c77b;color:#2a1a0a;border-radius:9px;padding:1px 7px;margin-left:6px;vertical-align:middle}.pmbtn{display:block;width:100%;margin:6px 0 10px}.pmfine{font-size:11px;opacity:.75}.crw{max-width:520px}.crx label{display:block;margin:8px 0;font-size:13px}.crx input[type=text],.crx input:not([type]),.crx select{display:block;width:100%;margin-top:4px;padding:9px;border-radius:9px;border:1px solid #6b5636;background:#1d150d;color:#f3e3c0;font-size:15px}.crx input[type=range]{display:block;width:100%;accent-color:#e9c77b}.crt{display:flex!important;gap:10px;align-items:center}.crt input{width:22px!important;height:22px!important;min-width:0!important;flex:none;margin:0;accent-color:#e9c77b}.crs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.crs button,.crf button{background:#1d150d;border:1px solid #6b5636;border-radius:10px;color:#f3e3c0;padding:8px;text-align:left}.crs button small{display:block;opacity:.75;font-size:11px}.crs .on,.crf .on{border-color:#e9c77b;box-shadow:0 0 12px rgba(233,199,123,.45)}.crf{display:flex;gap:6px;overflow-x:auto}.crf img{width:64px;height:64px;object-fit:cover;border-radius:8px}.pkcust{border:1px solid #e9c77b!important;background:linear-gradient(160deg,#3a2a12,#120c06)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.pkcrown{font-size:34px}.gearrow{display:flex;gap:6px;align-items:center;justify-content:center;margin:8px 0 2px;flex-wrap:wrap}.gearrow img{width:30px;height:30px;object-fit:cover;border-radius:7px;border:1px solid #6b5636;background:#1d150d}.gearrow span{font-size:12px;color:#ffb347}.fxcall .fxico{height:1.15em;width:1.15em;object-fit:cover;border-radius:6px;vertical-align:-.18em;margin-right:.3em;box-shadow:0 0 10px rgba(255,200,120,.7)}.fxcall.dblow{color:#ffcf6b!important;text-shadow:0 0 12px #ff5a00,0 0 28px #ff2a00,0 0 46px #b30000!important;animation:dbfl .18s infinite alternate}@keyframes dbfl{from{filter:brightness(1)}to{filter:brightness(1.35)}}.fo .pl.me.gold b{color:#f5c542;text-shadow:0 0 18px rgba(245,197,66,.85),0 2px 8px #000}`;document.head.appendChild(st);
 })();
