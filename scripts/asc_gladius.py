@@ -18,6 +18,7 @@ PRIVACY = SITE + 'gizlilik.html'
 
 INFO = {  # appInfoLocalizations
     'tr': {'name': 'GLADIUS: Gladyatör Arena Ligi', 'subtitle': 'Roma gladyatör menajerliği', 'privacyPolicyUrl': PRIVACY},
+    'en-US': {'name': 'GLADIUS: Gladiator Arena', 'subtitle': 'Roman gladiator league', 'privacyPolicyUrl': PRIVACY + '#en'},
 }
 
 DESC_TR = """Roma, MS 1. yüzyıl. Kolezyum'un kumunda yirmi efsane gladyatör, tek bir taç için savaşıyor.
@@ -43,21 +44,52 @@ AYRICA
 • Kılıç ve zırh koleksiyonu, ev hizmetleri ve iksirler
 • Mağaza alışverişleri tamamen oyun içi parayla: gerçek parayla satın alma yok
 • Hesap gerekmez, internetsiz oynanabilir
-• Türkçe
+• Türkçe ve İngilizce
 
 Ave Imperator! Arenada seni bekliyorlar."""
+
+DESC_EN = """Rome, 1st century AD. On the sand of the Colosseum, twenty legendary gladiators fight for a single crown.
+
+In GLADIUS: Gladiator Arena League you choose a gladiator, give him your own name and lead him to the top of the league. Every day you feed him, train him, gear him up and send him into the arena.
+
+CHOOSE YOUR GLADIATOR
+Murmillo, Thraex, Retiarius, Secutor, Hoplomachus and more. Every gladiator has his own class, height, weight, fighting style and story. Give him your own name if you like.
+
+RUN THE DAY
+Decide what he eats at dawn, noon and evening. Porridge, meat or fish? Eat right and he builds muscle; eat wrong and he slows down.
+
+TRAIN
+Sword drills, wrestling, boxing, stone lifting and more. The better you play the hands-on training games, the faster your gladiator grows.
+
+ENTER THE ARENA
+Face your rival eye to eye at the arena gate, work the crowd, then fight. Sword, shield, net, spear and bare hands: strikes, wrestling throws and grappling in live animation.
+
+CLIMB THE LEAGUE
+20 gladiators, 19 days. Every win is 3 points. At the end of the season the top three win gold, denarii and fame. Standings, podium, fixtures and league news await you.
+
+ALSO
+• A collection of swords and armor, household services and potions
+• Everything in the shop is bought with in-game currency: no real-money purchases
+• No account needed, playable offline
+• English and Turkish
+
+Ave Imperator! The arena is waiting for you."""
 
 VERLOC = {
     'tr': {'description': DESC_TR,
            'keywords': 'gladyatör,roma,arena,kolezyum,lig,dövüş,kılıç,menajer,simülasyon,antrenman,imparator,savaşçı,rpg',
            'promotionalText': 'Bir gladyatör seç, ona adını ver, besle, eğit ve Kolezyum’un kumunda 20 gladyatörlük ligin zirvesine çık.',
            'supportUrl': SITE, 'marketingUrl': SITE},
+    'en-US': {'description': DESC_EN,
+              'keywords': 'gladiator,rome,arena,colosseum,league,fighting,sword,manager,simulation,training,emperor,warrior',
+              'promotionalText': 'Choose a gladiator, give him your name, feed him, train him and rise to the top of a 20-gladiator league on the sand of the Colosseum.',
+              'supportUrl': SITE, 'marketingUrl': SITE},
 }
-WHATSNEW = {'tr': '• Hata düzeltmeleri ve iyileştirmeler'}
-SHOTS = {'tr': 'magaza/ios/tr/*.jpg'}
+WHATSNEW = {'tr': '• Hata düzeltmeleri ve iyileştirmeler', 'en-US': '• Bug fixes and improvements'}
+SHOTS = {'tr': 'magaza/ios/tr/*.jpg', 'en-US': 'magaza/ios/en/*.jpg'}
 SHOT_TYPE = os.environ.get('SHOT_TYPE', 'APP_IPHONE_67')
 
-REVIEW_NOTES = ("GLADIUS: Gladyatör Arena Ligi is a single-player gladiator management game set in ancient Rome, in Turkish. "
+REVIEW_NOTES = ("GLADIUS: Gladyatör Arena Ligi is a single-player gladiator management game set in ancient Rome, available in English and Turkish (switch with the TR/EN toggle on the title screen; it follows the device language by default). "
                 "No account or login is required; all progress is stored on the device and the game works offline.\n"
                 "How to play: tap \"Gladyatörünü seç\" (Choose your gladiator), pick one of 20 gladiators, optionally give him a name, then manage each day "
                 "(meals, training mini-games, the daily league fight in the arena, rest).\n"

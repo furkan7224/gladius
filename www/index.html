@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var k="gladius-lang",v=localStorage.getItem(k);if(!v){v=/^tr/i.test(navigator.language||"")?"tr":"en";localStorage.setItem(k,v)}var en=/index_en\.html$/.test(location.pathname);if(v==="en"&&!en)location.replace("index_en.html"+location.search+location.hash);else if(v==="tr"&&en)location.replace("index.html"+location.search+location.hash)}catch(e){}})();</script>
 <title>GLADIUS · Gladyatör Arena Ligi</title>
 <link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png">
 <link rel="icon" type="image/png" sizes="512x512" href="img/icon512.png">
@@ -69,6 +70,7 @@ img{max-width:100%;display:block}
 <div id="bg"><img id="bgA" alt=""><img id="bgB" alt=""></div>
 <div class="motes" id="motes"></div>
 <section id="title" class="wrap">
+  <nav class="langsw" aria-label="Language"><button data-lang="tr">TR</button><button data-lang="en">EN</button></nav>
   <div>
    <div class="ttop">
     <svg width="120" height="46" viewBox="0 0 120 46" style="display:block;margin:0 auto 6px" aria-hidden="true"><g fill="none" stroke="#d6b06a" stroke-width="2"><path d="M58 42 C30 40 12 26 8 6"/><path d="M62 42 C90 40 108 26 112 6"/></g><g fill="#d6b06a"><ellipse cx="14" cy="14" rx="6" ry="3" transform="rotate(-50 14 14)"/><ellipse cx="22" cy="24" rx="6" ry="3" transform="rotate(-35 22 24)"/><ellipse cx="34" cy="33" rx="6" ry="3" transform="rotate(-20 34 33)"/><ellipse cx="47" cy="39" rx="6" ry="3" transform="rotate(-8 47 39)"/><ellipse cx="106" cy="14" rx="6" ry="3" transform="rotate(50 106 14)"/><ellipse cx="98" cy="24" rx="6" ry="3" transform="rotate(35 98 24)"/><ellipse cx="86" cy="33" rx="6" ry="3" transform="rotate(20 86 33)"/><ellipse cx="73" cy="39" rx="6" ry="3" transform="rotate(8 73 39)"/></g></svg>
@@ -184,7 +186,7 @@ details summary{cursor:pointer;font-family:Cinzel,serif;color:var(--gold);font-s
     <div class="emp" id="gEmp"></div>
     <div class="coin" id="gCoin"></div>
     <div class="more"><button class="tbtn mbtn" id="moreBtn" aria-label="Menü" aria-expanded="false"><i></i><i></i><i></i></button>
-     <div class="mdrop" id="mDrop" hidden><button class="tbtn" id="logBtn">Kronik</button><button class="tbtn" id="aiBtn" aria-pressed="true">Anlatıcı</button><button class="tbtn" id="devBtn">Gelişim</button><button class="tbtn" id="newBtn">Yeni hayat</button></div></div>
+     <div class="mdrop" id="mDrop" hidden><button class="tbtn" id="langBtn">🌐</button><button class="tbtn" id="logBtn">Kronik</button><button class="tbtn" id="aiBtn" aria-pressed="true">Anlatıcı</button><button class="tbtn" id="devBtn">Gelişim</button><button class="tbtn" id="newBtn">Yeni hayat</button></div></div>
   </header>
   <nav class="mnav" id="mnav"></nav><div id="mhero" hidden></div>
   <div class="grid">
@@ -1901,6 +1903,9 @@ function render(){if(!S)return;if(!S.prog)snap();renderTop();renderSide();render
 
 /* ---------- wiring ---------- */
 $('#tNew').onclick=()=>openPicker();
+{const LANG=document.documentElement.lang==='en'?'en':'tr',setLang=l=>{if(l===LANG)return;try{localStorage.setItem('gladius-lang',l)}catch(e){}location.replace((l==='en'?'index_en.html':'index.html')+location.search)};
+ document.querySelectorAll('.langsw button').forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);b.onclick=()=>setLang(b.dataset.lang)});
+ const lb=$('#langBtn');if(lb){lb.textContent=LANG==='tr'?'🌐 English':'🌐 Türkçe';lb.onclick=()=>setLang(LANG==='tr'?'en':'tr')}}
 $('#tCont').onclick=()=>{if(S){show('game');render()}};
 $('#newBtn').onclick=async()=>{if(busy)return;const i=await modal('<h2>Yeni hayat?</h2><p>Mevcut karakterin kaybolacak.</p>',['Evet, baştan başla','Vazgeç']);if(i===0){try{localStorage.removeItem(KEY)}catch(e){}S=null;$('#tNew').onclick()}};
 $('#moreBtn').onclick=e=>{e.stopPropagation();const d=$('#mDrop');d.hidden=!d.hidden;$('#moreBtn').setAttribute('aria-expanded',String(!d.hidden))};document.addEventListener('click',e=>{const d=$('#mDrop');if(d&&!d.hidden&&!e.target.closest('.more'))d.hidden=true});$('#mDrop').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{$('#mDrop').hidden=true},0)});
@@ -2362,6 +2367,13 @@ details summary{font-family:Cinzel,serif;color:#f0cf86}
 .nmc.on{color:#2a1704;background:var(--plate);border-color:transparent}.nmc.on small{opacity:.75}
 .nme{min-height:18px;margin:8px 0 0;font-size:12.5px;color:#ff9a7a}
 </style>
+<style id="lux8">
+.langsw{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;z-index:5;display:flex;padding:3px;border-radius:999px;border:1px solid transparent;background:linear-gradient(180deg,rgba(18,11,6,.8),rgba(8,5,3,.85)) padding-box,var(--rim) border-box;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.langsw button{appearance:none;border:0;background:none;color:#f0d79a;font:700 12.5px Cinzel,serif;letter-spacing:.14em;padding:7px 13px;border-radius:999px;cursor:pointer}
+.langsw button.on{background:var(--plate);color:#2a1704}
+#title .gbtn{white-space:nowrap}@media (max-width:420px){#title .gbtn{font-size:16px!important;padding:15px 26px!important;letter-spacing:.04em}}
+</style>
+
 
 
 
