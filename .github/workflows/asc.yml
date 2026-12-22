@@ -9,7 +9,7 @@ on:
         required: true
         default: status
         type: choice
-        options: [status, setup, submit, ship, withdraw]
+        options: [status, setup, iap, submit, ship, withdraw]
       app_id:
         description: "App Store Connect uygulama kimliği (boş bırakılırsa paket kimliğinden bulunur)"
         required: false

@@ -3,7 +3,7 @@
 Kullanım: asc_gladius.py setup|status|submit|ship|withdraw
 Ortam: APP_STORE_KEY_ID, APP_STORE_ISSUER_ID, APP_STORE_KEY_PATH, APP_ID, VERSION, RELEASE_TYPE
 """
-import os, sys, time, hashlib, glob
+import os, sys, time, hashlib, glob, json
 import jwt, requests
 
 APP_ID = os.environ.get('APP_ID', '').strip()
@@ -329,6 +329,113 @@ def setup():
     log('KURULUM TAMAM. App Store Connect’te kalan: Uygulama Gizliliği formu ve ülke erişilebilirliği (bir kez).')
 
 
+SHOT = 'magaza/iap_magaza.png'
+IAP_NOTE = "Oyun ici Magaza: ust bardaki altin dugmesi ya da Magaza > Premium Magaza. Satin alma RevenueCat ile dogrulanir. "
+NEW_IAP = {
+ 'premium': {'ref': 'Premium (Efsane Gladyator)', 'type': 'NON_CONSUMABLE', 'price': '449.99', 'shot': SHOT, 'note': IAP_NOTE + 'Premium: kendi gladyatorunu yaratma ekranini acar, tum kilic ve zirhlari kusandirir, reklamlari kaldirir, 5.000 denarius ve 100 altin verir.',
+   'loc': {'tr': ('Efsane Gladyatör', 'Kendi savaşçını yarat, tüm zırh ve kılıçlar, reklamsız'), 'en-US': ('Legendary Gladiator', 'Create your warrior, all armour and swords, no ads')}},
+ 'reklamsiz': {'ref': 'Reklamsiz Paket', 'type': 'NON_CONSUMABLE', 'price': '99.99', 'shot': SHOT, 'note': IAP_NOTE + 'Reklamsiz: gecis reklamlarini kaldirir ve 1.000 denarius verir.',
+   'loc': {'tr': ('Reklamsız Paket', 'Reklamlar kalkar + 1.000 denarius'), 'en-US': ('No Ads Pack', 'Removes ads + 1,000 denarii')}},
+ 'baslangic': {'ref': 'Baslangic Paketi', 'type': 'NON_CONSUMABLE', 'price': '59.99', 'shot': SHOT, 'note': IAP_NOTE + 'Baslangic: ilk 48 saat gosterilir; 1.000 denarius, ozel oda ve kol zirhi.',
+   'loc': {'tr': ('Başlangıç Paketi', '1.000 denarius, özel oda, kol zırhı'), 'en-US': ('Starter Pack', '1,000 denarii, private room, arm guard')}},
+ 'altin_kese': {'ref': 'Altin Kesesi 100', 'type': 'CONSUMABLE', 'price': '49.99', 'shot': SHOT, 'note': IAP_NOTE + 'Tuketilebilir: 100 altin eklenir.',
+   'loc': {'tr': ('Altın Kesesi', '100 altın'), 'en-US': ('Pouch of Gold', '100 gold')}},
+ 'altin_sandik': {'ref': 'Altin Sandigi 400', 'type': 'CONSUMABLE', 'price': '149.99', 'shot': SHOT, 'note': IAP_NOTE + 'Tuketilebilir: 400 altin eklenir.',
+   'loc': {'tr': ('Altın Sandığı', '400 altın'), 'en-US': ('Chest of Gold', '400 gold')}},
+}
+
+
+def iap():
+    keys = [k.strip() for k in (os.environ.get('IAP_KEYS') or ','.join(NEW_IAP)).split(',') if k.strip()]
+    for k in keys:
+        log('==== Ürün', k); iapnew_one(k)
+
+
+def upload_shot(iap_id):
+    data = open(SHOT, 'rb').read()
+    old = call('GET', f'/v2/inAppPurchases/{iap_id}/appStoreReviewScreenshot', ok=(200, 404))
+    if old.get('data'):
+        call('DELETE', f"/v1/inAppPurchaseAppStoreReviewScreenshots/{old['data']['id']}")
+    r = call('POST', '/v1/inAppPurchaseAppStoreReviewScreenshots', {'data': {'type': 'inAppPurchaseAppStoreReviewScreenshots',
+          'attributes': {'fileName': os.path.basename(SHOT), 'fileSize': len(data)},
+          'relationships': {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iap_id}}}}})['data']
+    for op in r['attributes']['uploadOperations']:
+        chunk = data[op['offset']:op['offset'] + op['length']]
+        hdr = {h['name']: h['value'] for h in op['requestHeaders']}
+        q = requests.request(op['method'], op['url'], data=chunk, headers=hdr)
+        if q.status_code >= 300:
+            print('Yükleme hatası', q.status_code, q.text[:300]); raise SystemExit(1)
+    call('PATCH', f"/v1/inAppPurchaseAppStoreReviewScreenshots/{r['id']}", {'data': {'type': 'inAppPurchaseAppStoreReviewScreenshots', 'id': r['id'],
+          'attributes': {'uploaded': True, 'sourceFileChecksum': hashlib.md5(data).hexdigest()}}})
+
+
+
+def iapnew_one(key):
+    cfg = NEW_IAP[key]
+    pid_full = 'com.gulergamestudios.gladius.' + key
+    iaps = call('GET', f'/v1/apps/{APP_ID}/inAppPurchasesV2?limit=50')['data']
+    ex = [p for p in iaps if p['attributes']['productId'] == pid_full]
+    if ex:
+        iid = ex[0]['id']; log('Ürün zaten var:', key, ex[0]['attributes']['state'])
+    else:
+        iid = call('POST', '/v2/inAppPurchases', {'data': {'type': 'inAppPurchases', 'attributes': {
+            'name': cfg['ref'], 'productId': pid_full, 'inAppPurchaseType': cfg['type'], 'reviewNote': cfg['note'], 'familySharable': False},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': APP_ID}}}}})['data']['id']
+        log('Ürün oluşturuldu:', key, iid)
+    # yerelleştirmeler
+    have = {l['attributes']['locale']: l for l in call('GET', f'/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations?limit=20')['data']}
+    for loc, (nm, ds) in cfg['loc'].items():
+        if loc in have:
+            call('PATCH', f"/v1/inAppPurchaseLocalizations/{have[loc]['id']}", {'data': {'type': 'inAppPurchaseLocalizations', 'id': have[loc]['id'], 'attributes': {'name': nm, 'description': ds}}})
+        else:
+            call('POST', '/v1/inAppPurchaseLocalizations', {'data': {'type': 'inAppPurchaseLocalizations', 'attributes': {'locale': loc, 'name': nm, 'description': ds},
+                  'relationships': {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}}}}}, ok=(200, 201, 409))
+    log('Yerelleştirmeler tamam')
+    # fiyat (Türkiye taban)
+    pp = None; url = f'/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=TUR&limit=200'
+    while url and not pp:
+        r = call('GET', url)
+        for x in r['data']:
+            if x['attributes'].get('customerPrice') == cfg['price']: pp = x['id']; break
+        nxt = r.get('links', {}).get('next'); url = nxt.replace(BASE, '') if nxt else None
+    if not pp:
+        allp = []; url = f'/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=TUR&limit=200'
+        while url:
+            r = call('GET', url); allp += [(float(x['attributes']['customerPrice']), x['id']) for x in r['data']]
+            nxt = r.get('links', {}).get('next'); url = nxt.replace(BASE, '') if nxt else None
+        lo = [x for x in allp if x[0] <= float(cfg['price'])]
+        if not lo: log('Fiyat noktası bulunamadı', cfg['price']); raise SystemExit(1)
+        best = max(lo); pp = best[1]; log('Tam fiyat yok, en yakın alt fiyat:', best[0])
+    call('POST', '/v1/inAppPurchasePriceSchedules', {'data': {'type': 'inAppPurchasePriceSchedules', 'relationships': {
+        'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}}, 'baseTerritory': {'data': {'type': 'territories', 'id': 'TUR'}},
+        'manualPrices': {'data': [{'type': 'inAppPurchasePrices', 'id': '${p1}'}]}}},
+        'included': [{'type': 'inAppPurchasePrices', 'id': '${p1}', 'attributes': {'startDate': None},
+                      'relationships': {'inAppPurchasePricePoint': {'data': {'type': 'inAppPurchasePricePoints', 'id': pp}}}}]}, ok=(200, 201, 409))
+    log('Fiyat ayarlandı: TRY', cfg['price'])
+    # ülkeler
+    terr = []; url = '/v1/territories?limit=200'
+    while url:
+        r = call('GET', url); terr += [{'type': 'territories', 'id': t['id']} for t in r['data']]
+        nxt = r.get('links', {}).get('next'); url = nxt.replace(BASE, '') if nxt else None
+    call('POST', '/v1/inAppPurchaseAvailabilities', {'data': {'type': 'inAppPurchaseAvailabilities', 'attributes': {'availableInNewTerritories': True},
+          'relationships': {'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}}, 'availableTerritories': {'data': terr}}}}, ok=(200, 201, 409))
+    log('Satış ülkeleri:', len(terr))
+    global SHOT
+    SHOT = cfg['shot']; upload_shot(iid); log('İnceleme görseli yüklendi')
+    for _ in range(40):
+        sh = call('GET', f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot', ok=(200, 404)).get('data') or {}
+        ds = ((sh.get('attributes') or {}).get('assetDeliveryState') or {}).get('state')
+        log('Görsel durumu:', ds)
+        if ds == 'COMPLETE': break
+        if ds == 'FAILED': raise SystemExit('Görsel işlenemedi')
+        time.sleep(15)
+    if os.environ.get('IAP_SUBMIT', '0') == '1':
+        r = call('POST', '/v1/inAppPurchaseSubmissions', {'data': {'type': 'inAppPurchaseSubmissions', 'relationships': {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}}}}}, ok=(200, 201, 409))
+        log('Gönderim yanıtı:', json.dumps(r, ensure_ascii=False)[:600])
+    time.sleep(20); st = call('GET', f'/v2/inAppPurchases/{iid}')['data']['attributes']['state']; log('Ürün durumu:', st)
+
+
+
 def status():
     a = call('GET', f'/v1/apps/{APP_ID}')['data']['attributes']
     try:
@@ -400,4 +507,4 @@ if not APP_ID:
     APP_ID = r[0]['id']
     log('Uygulama kimliği:', APP_ID)
 
-{'setup': setup, 'status': status, 'submit': submit, 'ship': lambda: submit(True), 'withdraw': withdraw}[MODE]()
+{'setup': setup, 'iap': iap, 'status': status, 'submit': submit, 'ship': lambda: submit(True), 'withdraw': withdraw}[MODE]()
