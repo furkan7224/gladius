@@ -119,7 +119,8 @@ setTimeout(()=>{try{if(S)applyAll()}catch(e){}},800);
    Özel gladyatör ligdeki 0. sıranın (Felix “Çaylak”) yerini alır; tanımı kariyerde S.cust içinde saklanır.
    Görsel set: Ölüm Lejyonu Murmillo (CSPR). Gemini kareleri gelene kadar mevcut Murmillo seti (gM/uM) kullanılır. */
 const SLOT=0,FELIX={...GL[SLOT],ph:{...GL[SLOT].ph}};
-const CSPR={spr:'gM',u:'uM',tat:'gM',tatU:'uM'};   /* yeni atlaslar eklenince: gZ/uZ (zırhlı) · gZt/uZt (dövmeli) */
+const CSPR={spr:'gZ',u:'uM',tat:'gZ',tatU:'uM'};   /* Ölüm Lejyonu seti (img/atlas/duel_gZ, img/lg/gZ); dövmeli set eklenince tat:'gZt' */
+try{SPRSZ.gZ=[614,689];UFOR.gZ='uM'}catch(e){}   /* yeni atlaslar eklenince: gZ/uZ (zırhlı) · gZt/uZt (dövmeli) */
 const FACES=[];  /* 'prem/f1'… Gemini yüzleri eklenince doldurulacak */
 const ORIG=EN?['Rome','Gaul','Germania','Thrace','Hispania','Britannia','Nubia','Egypt','Greece','Cappadocia','Dacia','Carthage','Syria','Scythia']
  :['Roma','Galya','Germania','Trakya','Hispania','Britannia','Nubya','Mısır','Yunanistan','Kapadokya','Dakya','Kartaca','Suriye','İskit'];
