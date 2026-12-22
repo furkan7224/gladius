@@ -68,3 +68,5 @@ Kullanıcı 3D önizlemeyi reddetti ("amatör"). Premium gladyatör, oyundaki 20
 - Liftoff: "Gladius iOS" app 6b2a8fccaee1d29700604442; GLADIUS_INTER-6941811, GLADIUS_REWARDED-5995420 (in-app bidding açık).
 - AdMob aracılık: Gladius iOS geçiş ve ödüllü birimleri "iOS Geçiş/Ödüllü - Unity Liftoff" gruplarına eklendi, Unity + Liftoff eşlemeleri yapıldı.
 - Android aracılık (Liftoff Android app + Android gruplar) Gladius Android yayına yaklaşınca yapılacak.
+- 22 Ara akşam: Ölüm Lejyonu 8 dövüş karesi üretildi (Gemini, kendi çıktısından poz değiştirme yöntemi işe yarıyor; insan fotoğrafı düzenleme reddediliyor). img/atlas/duel_gZ.webp + img/lg/gZ.webp, film.js'e "duel/gZ" kaydı (meta gM'den). Ana ekran premium vitrini kullanıcı onaylı ("böyle kalsın").
+- Kalan görsel: dövmeli varyant (gZt), silahsız/yumruk kareleri (şimdilik uM), clinch kareleri, premium yüzler, antrenman sahneleri.
