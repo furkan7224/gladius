@@ -1,0 +1,42 @@
+# Gladius 1.1 · Premium planı (kullanıcı onaylı, 22 Ara 2026)
+
+Dal: `premium-1.1` (main'e incelemedeki 1.0.0 build 3 bitmeden birleştirme).
+
+## Ürünler (App Store + RevenueCat)
+| anahtar | ürün kimliği | fiyat | tür | içerik |
+|---|---|---|---|---|
+| premium | com.gulergamestudios.gladius.premium | ₺449,99 | non-consumable | Kendi savaşçını yarat, tüm zırhlar + Ölüm Vuruşu kılıcı, arena girişi (lakap anonsu, altın isim), reklamsız, 5.000 denarius, 100 altın |
+| reklamsiz | com.gulergamestudios.gladius.reklamsiz | ₺99,99 | non-consumable | reklamlar kalkar + 1.000 denarius |
+| baslangic | com.gulergamestudios.gladius.baslangic | ₺59,99 | non-consumable (ilk 48 saat gösterilir) | 1.000 denarius, özel oda, deri zırh |
+| altin_kese | com.gulergamestudios.gladius.altin_kese | ₺49,99 | consumable | 100 altın |
+| altin_sandik | com.gulergamestudios.gladius.altin_sandik | ₺149,99 | consumable | 400 altın ("en avantajlı") |
+
+Mevcut GPACKS (100/550/1200/2500 altın, PAY_HOOK yer tutucu) bu 2 altın paketine indirilecek.
+
+## Kendi savaşçını yarat (Premium)
+- Gladyatör seçme ekranında 21. kart: "Kendi Savaşçını Yarat 👑". Premium yoksa mağaza açılır.
+- Alanlar: isim, lakap, tip (murmillo/secutor/thraex/retiarius/hoplomachus/dimachaerus), boy 1,70–2,05, yapı (bulk), ten, dövüş stili (Güreşçi/BJJ/Boksör/Kickboksçu/Dengeli → başlangıç becerileri).
+- 3D önizleme: arena3d.js `preview(host,{arm,gear})`.
+- Ligde bir GL slotunu devralır (GL[id] alanları özel gladyatörle değiştirilir), lig mantığı aynen çalışır.
+- Kuşanılan her şey (miğfer, göğüs, manica, ocrea, balteus, kılıç) arenada ve antrenmanda görünmeli (kullanıcı şartı).
+- Özel gladyatörün arena dövüşleri arena3d.js (3D) ile; hazır 20 gladyatör eski sprite dövüşü ile.
+- 3D'de eksik hareketler elle yazılacak: tekme, kalçadan atış/suplex, yer kilidi (BJJ) + sinematik kartlar. Önce video gösterilecek.
+
+## Premium teçhizat (arena3d.js customGear / G nesnesi)
+G = {h, skin, bulk, helm:'galea'|'aurea'|'mors', chest:'pector'|'squam'|'segm'|'mors', manica, ocrea, balteus, blade:'spatha'|'gallo'|'praet'|'aurea'|'mors', cape}
+- Ölüm Vuruşu kılıcı ("mors"): rakip canı <%25 iken maçta 1 kez tek vuruşla bitirme şansı (denge).
+
+## Reklam (Büyük Yemin altyapısı)
+- AdMob + mediasyon: Unity Ads, Liftoff (Vungle). iOS'a da adaptör eklenecek.
+- Geçiş: sadece lig maçı sonrası, seyrek. Ödüllü: gün sonu 2x, +20 enerji. Premium/Reklamsız kapatır.
+- AdMob'da Gladius uygulaması + birimler açılacak.
+
+## Meta
+- Meta uygulaması + SDK (plugins/meta-events, Büyük Yemin'den).
+
+## Düzeltilen hata
+- m3d/hero.json, foe.json doku yolları `m3d/tex/` → `tex/` (dokular 404 idi, ten beyaz görünüyordu).
+
+## Kurallar
+- Kullanıcı onayı olmadan Apple'a gönderme. Her sahnenin ekran görüntüsü gösterilecek.
+- TR (index.html, js/) ve EN (index_en.html, js_en/) ikisine de uygulanacak.
