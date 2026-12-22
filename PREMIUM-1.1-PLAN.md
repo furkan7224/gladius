@@ -40,3 +40,18 @@ G = {h, skin, bulk, helm:'galea'|'aurea'|'mors', chest:'pector'|'squam'|'segm'|'
 ## Kurallar
 - Kullanıcı onayı olmadan Apple'a gönderme. Her sahnenin ekran görüntüsü gösterilecek.
 - TR (index.html, js/) ve EN (index_en.html, js_en/) ikisine de uygulanacak.
+
+## GÜNCELLEME 22 Ara 16:50 — YÖN DEĞİŞTİ: 3D DEĞİL, FOTO GERÇEKÇİ (Gemini)
+Kullanıcı 3D önizlemeyi reddetti ("amatör"). Premium gladyatör, oyundaki 20 gladyatörle aynı foto gerçekçi kalitede olacak.
+- Yöntem: oyundaki sprite atlaslarını (img/atlas/duel_gX.webp 4x2=8 poz; img/duel/uX0..15 çıplak el; img/atlas/cl_*, cl2_* suplex/kilit çiftleri) Gemini'de düzenlet: aynı poz, sadece zırh değişsin. Beyaz zemin → şeffaf.
+- 3 tip: Murmillo (gM/uM), Thraex (gT/uT), Secutor (gS/uS).
+- 3 set: Ölüm Lejyonu (siyah-altın, kızıl sorguç, pelerin, kanatlı kafatası kalkan, kızıl kenarlı siyah kılıç), Altın İmparator (tamamen altın), Bronz Aslan (bronz, aslan postu).
+- Premium beden (daha iri) + boy/kilo ayarı (sprite ölçeği ph.h/ph.w ve istatistik).
+- Dövme seçeneği: İLK SÜRÜMDE SADECE Ölüm Lejyonu setinde (kolda Roma kartalı+defne, bacaklarda Kelt düğümü). Diğer setlere sonraki sürümde.
+- Yüz seçimi (Büyük Yemin'deki gibi premium): foto gerçekçi yüzler; profil/lig tablosu/arena girişinde.
+- Ölüm Vuruşu kılıcı tüm setlerde.
+- Örnekler: /home/claude/gl_gem/mors_f0.png, mors_tat_f0.png (kullanıcı onayladı).
+- Gemini yakalama: yeni görsel naturalWidth>500 son img → tam ekran canvas overlay → zoom save_to_disk (1920→1568 ölçek 0.8167).
+- Hedef: 23 Ara akşamı Apple'a gönderilebilir.
+- Reklam (AdMob+Unity+Liftoff), RevenueCat, App Store ürünleri, Meta dahil.
+- arena3d.js değişiklikleri (customGear/preview) KULLANILMAYACAK; sadece doku yolu düzeltmesi kalabilir.
