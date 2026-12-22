@@ -1,0 +1,18 @@
+{
+  "name": "gladius",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GLADIUS: Gladyatör Arena Ligi",
+  "scripts": {
+    "sync": "npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/ios": "^8.6.2",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2"
+  }
+}

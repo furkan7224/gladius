@@ -1,0 +1,99 @@
+name: iOS → TestFlight
+
+# ci-ios dalına gönderim yapılınca ya da Actions sekmesinden "Run workflow" ile çalışır.
+on:
+  push:
+    branches: [ci-ios]
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: "Mac türü (GitHub yoğunsa macos-15 dene)"
+        required: false
+        default: "macos-15-intel"
+        type: choice
+        options: [macos-15-intel, macos-26, macos-15]
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash scripts/run.sh {0}
+
+jobs:
+  ios:
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
+    timeout-minutes: 60
+    env:
+      APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+      APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gizli anahtarları kontrol et
+        run: |
+          for v in APP_STORE_KEY_ID APP_STORE_ISSUER_ID APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then echo "::error::$v gizli değişkeni eksik (Settings → Secrets and variables → Actions)"; exit 1; fi
+          done
+          if [ -z "${{ secrets.APP_STORE_KEY_P8 }}" ]; then echo "::error::APP_STORE_KEY_P8 gizli değişkeni eksik"; exit 1; fi
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Xcode 26 kontrolü
+        run: |
+          xcodebuild -version
+          V="$(xcodebuild -version 2>/dev/null | sed -n 1p || true)"; echo "$V"
+          echo "$V" | grep -Eq "Xcode (2[6-9]|[3-9][0-9])" || { echo "::error::Xcode 26 veya üstü gerekli"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Paketleri kur
+        id: s02
+        run: npm ci
+
+      - name: Capacitor iOS senkronizasyonu
+        id: s04
+        run: npx cap sync ios
+
+      - name: App Store Connect API anahtarını yaz
+        id: s05
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "${{ secrets.APP_STORE_KEY_P8 }}" > "$RUNNER_TEMP/keys/AuthKey_${APP_STORE_KEY_ID}.p8"
+
+      - name: Derle, imzala ve TestFlight'a yükle (fastlane)
+        id: s06
+        env:
+          APP_STORE_KEY_PATH: ${{ runner.temp }}/keys/AuthKey_${{ secrets.APP_STORE_KEY_ID }}.p8
+          BUILD_NUMBER: ${{ github.run_number }}
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "180"
+          FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "6"
+        run: |
+          set -o pipefail
+          bash scripts/ios-release.sh
+
+      - name: Günlüğü depoya kaydet
+        id: s07
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STEPS: ${{ toJSON(steps) }}
+          JOB_STATUS: ${{ job.status }}
+          SLUG: ios
+          KID: ${{ secrets.APP_STORE_KEY_ID }}
+          ISS: ${{ secrets.APP_STORE_ISSUER_ID }}
+          TID: ${{ secrets.APPLE_TEAM_ID }}
+        shell: bash
+        run: python3 scripts/ci_log.py
+
+      - name: Anahtarı temizle
+        shell: bash
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

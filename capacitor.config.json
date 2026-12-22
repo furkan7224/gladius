@@ -1,0 +1,25 @@
+{
+  "appId": "com.gulergamestudios.gladius",
+  "appName": "Gladius",
+  "webDir": "www",
+  "backgroundColor": "#120c0a",
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#120c0a",
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#120c0a",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "overlaysWebView": false,
+      "backgroundColor": "#120c0a"
+    }
+  },
+  "zoomEnabled": false
+}
