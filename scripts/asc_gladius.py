@@ -85,7 +85,8 @@ VERLOC = {
               'promotionalText': 'Choose a gladiator, give him your name, feed him, train him and rise to the top of a 20-gladiator league on the sand of the Colosseum.',
               'supportUrl': SITE, 'marketingUrl': SITE},
 }
-WHATSNEW = {'tr': '• Hata düzeltmeleri ve iyileştirmeler', 'en-US': '• Bug fixes and improvements'}
+WHATSNEW = {'tr': '• YENİ: Efsane Gladyatör premium: kendi savaşçını yarat (2,20 m’ye kadar boy, dövmeler, lakap, dövüş tarzı), Ölüm Lejyonu zırhı ve alevli Ölüm Vuruşu\n• Mağazaya altın paketleri, Reklamsız Paket ve Başlangıç Paketi\n• İsteğe bağlı ödüllü reklamlar: zafer ödülünü ikiye katla, +25 enerji\n• Hata düzeltmeleri ve iyileştirmeler',
+            'en-US': '• NEW: Legendary Gladiator premium: create your own warrior (up to 2.20 m tall, tattoos, nickname, fighting style), Death Legion armour and the flaming Death Blow\n• Gold packs, No-Ads Pack and Starter Pack in the store\n• Optional rewarded ads: double your victory reward, +25 energy\n• Bug fixes and improvements'}
 SHOTS = {'tr': 'magaza/ios/tr/*.jpg', 'en-US': 'magaza/ios/en/*.jpg'}
 SHOT_TYPE = os.environ.get('SHOT_TYPE', 'APP_IPHONE_67')
 
@@ -93,8 +94,11 @@ REVIEW_NOTES = ("GLADIUS: Gladyatör Arena Ligi is a single-player gladiator man
                 "No account or login is required; all progress is stored on the device and the game works offline.\n"
                 "How to play: tap \"Gladyatörünü seç\" (Choose your gladiator), pick one of 20 gladiators, optionally give him a name, then manage each day "
                 "(meals, training mini-games, the daily league fight in the arena, rest).\n"
-                "There are NO in-app purchases, NO ads and NO tracking in this version. All shop items are bought with in-game currency "
-                "(denarius and gold) earned by playing.\n"
+                "Version 1.1 adds optional in-app purchases (non-consumable: Legendary Gladiator premium, No-Ads Pack, Starter Pack; consumable: two gold packs). "
+                "Open them from the gold coin / crown at the top bar, the premium card on the main screen or the \"Premium Store\" button in the shop. "
+                "Premium unlocks the \"Create Your Own Warrior\" card on the gladiator selection screen. \"Restore purchases\" is in the Premium Store. "
+                "Ads (Google AdMob with mediation) are optional rewarded videos (double a victory reward, +25 energy once a day) and an occasional interstitial after league fights; "
+                "purchasing premium or the No-Ads Pack removes interstitials. On iOS the App Tracking Transparency prompt is shown before personalised ads.\n"
                 "All characters are fictional; Roman emperors appear only as historical background. Combat is stylised sword and wrestling fights without gore.")
 
 AGE = {  # yalnızca API'nin döndürdüğü alanlar gönderilir
@@ -108,7 +112,7 @@ AGE = {  # yalnızca API'nin döndürdüğü alanlar gönderilir
     'matureOrSuggestiveThemes': 'NONE', 'medicalOrTreatmentInformation': 'NONE', 'profanityOrCrudeHumor': 'NONE',
     'sexualContentGraphicAndNudity': 'NONE', 'sexualContentOrNudity': 'NONE', 'contests': 'NONE',
     'gambling': False, 'unrestrictedWebAccess': False, 'lootBox': False, 'messagingAndChat': False,
-    'userGeneratedContent': False, 'advertising': False, 'parentalControls': False, 'ageAssurance': False,
+    'userGeneratedContent': False, 'advertising': True, 'parentalControls': False, 'ageAssurance': False,
     'healthOrWellnessTopics': False,
 }
 
@@ -472,12 +476,20 @@ def submit(wait=False):
             call('POST', '/v1/reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {
                 'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': sid}},
                 'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': v['id']}}}}}, ok=(200, 201, 409), soft=True)
+    def submit_iaps():
+        # ilk kez gönderilen ürünler sürümle birlikte incelemeye gider
+        if os.environ.get('IAP_WITH', '1') != '1': return
+        for p in call('GET', f'/v1/apps/{APP_ID}/inAppPurchasesV2?limit=50')['data']:
+            if p['attributes'].get('state') == 'READY_TO_SUBMIT':
+                r = call('POST', '/v1/inAppPurchaseSubmissions', {'data': {'type': 'inAppPurchaseSubmissions', 'relationships': {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': p['id']}}}}}, ok=(200, 201, 409), soft=True)
+                log('Ürün incelemeye:', p['attributes'].get('productId'), json.dumps(r or {}, ensure_ascii=False)[:200])
     subs = call('GET', f'/v1/reviewSubmissions?filter[app]={APP_ID}&filter[platform]=IOS&limit=10')['data']
     open_ = [x for x in subs if x['attributes'].get('state') in ('UNRESOLVED_ISSUES', 'READY_FOR_REVIEW')]
     done = False
     for x in open_:
         sid = x['id']; log('Açık inceleme kaydı:', sid, x['attributes'].get('state'))
         if x['attributes'].get('state') == 'READY_FOR_REVIEW': ensure_item(sid)
+        submit_iaps()
         r = call('PATCH', f'/v1/reviewSubmissions/{sid}', {'data': {'type': 'reviewSubmissions', 'id': sid, 'attributes': {'submitted': True}}}, ok=(200, 409), soft=True)
         if r and not r.get('errors'):
             done = True; break
@@ -485,7 +497,7 @@ def submit(wait=False):
         call('PATCH', f'/v1/reviewSubmissions/{sid}', {'data': {'type': 'reviewSubmissions', 'id': sid, 'attributes': {'canceled': True}}}, soft=True)
         time.sleep(5)
     if not done:
-        sid = new_sub(); ensure_item(sid)
+        sid = new_sub(); ensure_item(sid); submit_iaps()
         call('PATCH', f'/v1/reviewSubmissions/{sid}', {'data': {'type': 'reviewSubmissions', 'id': sid, 'attributes': {'submitted': True}}})
     log('GÖNDERİLDİ: sürüm', VERSION, 'Apple incelemesine gitti')
     time.sleep(10)
