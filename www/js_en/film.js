@@ -15,12 +15,23 @@ function load1(n){const m=/^(.*?)(\d+)$/.exec(n),a=m&&ATL[m[1]];
 /* seçilen çocuğa göre sprite seti: <set>_<harf> atlası varsa o kullanılır */
 let HK=null;const HSETS=new Set(['duel/hw','duel/hs','brl/h','lift/c','brl/p','gnd/p','gnd/pm','duel/Hs','brl/H','brl/P','gnd/P','gnd/Pm','lift/a']);
 const KMAP={0:'a',1:'b',2:'c',3:'b',4:'e',5:'b',6:'b',7:null,8:'c',9:'b',10:'c',11:null};
-let HSC=1;function setKid(cfg){HSC=cfg&&cfg.heroScale?Math.max(.9,Math.min(1.18,cfg.heroScale)):1;const k=cfg&&cfg.hero&&cfg.hero.kid;HK=cfg&&cfg.glk?cfg.glk:(k!=null&&k in KMAP)?KMAP[k]:null}
+let RC=null,RCS='';const RCRX=/^duel\/gZt?\d/;
+let HSC=1;function setKid(cfg){RC=cfg&&cfg.recolor||null;RCS=RC?JSON.stringify(RC):'';HSC=cfg&&cfg.heroScale?Math.max(.9,Math.min(1.18,cfg.heroScale)):1;const k=cfg&&cfg.hero&&cfg.hero.kid;HK=cfg&&cfg.glk?cfg.glk:(k!=null&&k in KMAP)?KMAP[k]:null}
 const HNEED={'brl/H':['brl/P'],'brl/P':['brl/H'],'gnd/P':['gnd/Pm'],'gnd/Pm':['gnd/P']};
 function hvSet(s){if(HK&&HSETS.has(s)){const v=s+'_'+HK;if(ATL[v]&&(HNEED[s]||[]).every(x=>ATL[x+'_'+HK]))return v}return s}
 function hvName(n){if(!HK)return n;const m=/^(.*?)(\d+)$/.exec(n);if(!m)return n;const s=hvSet(m[1]);return s===m[1]?n:s+m[2]}
-function load(names){return Promise.all(names.map(n=>{n=hvName(n);return IM[n]||(IM[n]=load1(n))}))}
-const img=n=>{n=hvName(n);const v=IM[n];return v&&!(v instanceof Promise)&&v.width?v:null};
+const MKP={};function maskImg(set){return MKP[set]||(MKP[set]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='img/atlas/'+set.replace('/','_')+'_m.png'}))}
+async function maskFor(n){const m=/^(.*?)(\d+)$/.exec(n),a=m&&ATL[m[1]];if(!a)return null;const A=await maskImg(m[1]);if(!A)return null;const i=+m[2];const [N,w,h,cols]=a;return cropA(A,(i%cols)*w,((i/cols)|0)*h,w,h)}
+function recol(b,R,mk){try{const w=b.width,h=b.height;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);const d=x.getImageData(0,0,w,h),a=d.data;
+ if(!mk)return c;const mc=document.createElement('canvas');mc.width=w;mc.height=h;const mx2=mc.getContext('2d',{willReadFrequently:true});mx2.drawImage(mk,0,0);const md=mx2.getImageData(0,0,w,h).data;
+ let sr=0,sg=0,sb=0,sw=0;if(R.skin)for(let i=0;i<a.length;i+=4){const m=md[i+1]/255;if(m>.5&&a[i+3]>200){sr+=a[i]*m;sg+=a[i+1]*m;sb+=a[i+2]*m;sw+=m}}
+ const k=R.skin&&sw>30?[0,1,2].map(q=>Math.max(.3,Math.min(1.7,R.skin[q]/[sr/sw,sg/sw,sb/sw][q]))):null;
+ for(let i=0;i<a.length;i+=4){if(a[i+3]<10)continue;const mr=R.red?md[i]/255:0,ms=k?md[i+1]/255:0;
+  if(mr>0){const L=(a[i]*.6+a[i+1]*.3+a[i+2]*.1)/120,t=R.red;a[i]=a[i]*(1-mr)+Math.min(255,t[0]*L)*mr;a[i+1]=a[i+1]*(1-mr)+Math.min(255,t[1]*L)*mr;a[i+2]=a[i+2]*(1-mr)+Math.min(255,t[2]*L)*mr}
+  if(ms>0){a[i]=Math.min(255,a[i]*(1+(k[0]-1)*ms));a[i+1]=Math.min(255,a[i+1]*(1+(k[1]-1)*ms));a[i+2]=Math.min(255,a[i+2]*(1+(k[2]-1)*ms))}}
+ x.putImageData(d,0,0);return c}catch(e){return b}}
+function load(names){return Promise.all(names.map(n=>{n=hvName(n);if(RCS&&RCRX.test(n)){const k=n+'#'+RCS;return IM[k]||(IM[k]=(IM[n]&&!(IM[n] instanceof Promise)?Promise.resolve(IM[n]):load1(n)).then(async b=>{const mk=b?await maskFor(n):null;const c=b?recol(b,RC,mk):b;IM[k]=c;return c}))}return IM[n]||(IM[n]=load1(n))}))}
+const img=n=>{n=hvName(n);if(RCS&&RCRX.test(n)){const q=IM[n+'#'+RCS];if(q&&!(q instanceof Promise)&&q.width)return q}const v=IM[n];return v&&!(v instanceof Promise)&&v.width?v:null};
 /* ---- seçilen karaktere göre ten rengi ---- */
 const IMO={};let HTONE='';
 const HERO_RX=/^(duel\/(hw|Hw|hs|Hs|Hp|g[MTSRHD]|u[MTSRHD])\d|brl\/(h|H)\d|lift\/[ac]\d|film\/p_|work\/)/;
@@ -1110,7 +1121,7 @@ const GAMES2={
     if(!S.tgt&&(S.spam||0)>=5&&Math.random()<.2+S.tier*.025){S.spam=0;S.meHP--;S.taken++;S.mf=4;S.ma=.6;S.of=1;S.oa=.45;S.red=.35;S.shake=1;SFX.thud();SFX.hurt();A.call('YOU\'RE TIRED!','you kept swinging and your rival caught you','bad');S.ost='guard';S.oT=rnd(.6,1)/S.aggr;if(S.meHP<=0){D.finish(S,A,false)}return}
     if(open&&(S.ost==='tell'||S.ost==='atk')&&!S.tgt&&Math.random()<.25+S.tier*.035){const tr=Math.random()<.55;S.meHP-=1;S.taken++;if(tr){S.opHP--;S.hits++}S.mf=4;S.ma=.45;S.of=4;S.oa=.45;S.red=.35;S.shake=1;SFX.thud();SFX.hurt();A.call(tr?'TRADING BLOWS!':'DOVE TOO EARLY!',tr?'you both took hits':'the rival met you','bad');S.ost='guard';S.oT=rnd(.7,1.2)/S.aggr;if(S.meHP<=0){D.finish(S,A,false);return}if(S.opHP<=0){D.finish(S,A,true);return}return}
     if(open){const dm=S.ctr&&S.clock-S.ctrT<1.4?2:1;if(dm>1)A.call(S.ph2==='fists'?'COUNTER STRIKE!':'COUNTER BLOW!','double damage','big');S.ctr=0;S.opHP-=dm;S.kk=0;if(S.ph2==='armed'&&S.meDmg&&Math.random()<S.meDmg){S.opHP--;S.kk=1;A.call((S.wIco?'<img class="fxico" src="'+S.wIco+'" alt="">':'')+'SHARP SWORD!',(S.wpnN||'kılıcın')+' · +1 damage','big')}S.hits++;S.combo++;S.of=4;S.oa=.45;S.ost=S.glad?'guard':'stag';S.oT=S.glad?rnd(.9,1.5):.55;S.olung=-1;S.shake=.8;S.flash=.12;SFX.thud();SFX.hurt();A.fx.dust((S.opX)/S.W,S.gyN-.28,10,.04,.1);
-     if(S.dblow&&S.ph2==='armed'&&S.opHP>0&&S.opHP<=S.opMax*.25&&Math.random()<.45){S.dblow=0;S.opHP=0;S.kk=1;S.flash=.45;S.shake=2;if(SFX.boom)SFX.boom();A.call((S.wIco?'<img class="fxico" src="'+S.wIco+'" alt="">':'')+'DEATH BLOW!','the flaming blade has the last word','big dblow')}
+     if(S.dblow&&S.ph2==='armed'&&S.opHP>0&&S.opHP<=S.opMax*.3){S.dblow=0;S.opHP=0;S.kk=1;S.flash=.45;S.shake=2;if(SFX.boom)SFX.boom();A.call((S.wIco?'<img class="fxico" src="'+S.wIco+'" alt="">':'')+'DEATH BLOW!','the flaming blade has the last word','big dblow')}
      if(dm<2&&!S.kk)A.call(S.ost==='tell'?'STRUCK TOO EARLY!':S.ph2==='fists'&&HITN[S.mf]?HITN[S.mf].toUpperCase():'HIT!',S.combo>1?S.combo+' seri':'','big');if(S.opHP<=0){D.finish(S,A,true);return}if(S.ph2==='fists'){S.fistHits++;if(S.fistHits>=7)setTimeout(()=>D.rearm(S,A),700)}else if(S.glad&&D.wantDisarm(S))setTimeout(()=>D.disarm(S,A),650)}
     else{S.of=3;S.oa=.3;S.combo=0;SFX.shieldWood?SFX.shieldWood():SFX.wood?SFX.wood():SFX.thud();S.shake=.3;S.blk=(S.blk||0)+1;
      if(!S.tgt&&Math.random()<.12+S.blk*.1+S.tier*.02){S.blk=0;S.ost='tell';S.oT=Math.max(.5,.85-S.tier*.03);S.of=0;S.sub='COUNTERATTACK INCOMING: BLOCK!';SFX.heart();A.call('COUNTERATTACK!','you missed, block','bad')}else A.call('BLOCKED','wait for an opening','bad')}},130)},
