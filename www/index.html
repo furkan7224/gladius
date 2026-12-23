@@ -860,7 +860,7 @@ function modal(html,btns,o={}){return new Promise(res=>{
  const ov=$('#ov'),m=$('#mod');m.className='mod'+(o.cls?' '+o.cls:'');m.innerHTML=(o.art?`<div class="art"><img class="ab" src="${IMG(o.art)}" alt="" aria-hidden="true"><img class="af" src="${IMG(o.art)}" alt="" onload="const a=this.naturalWidth/this.naturalHeight,P=this.parentNode;if(a>1.2)P.style.height=Math.min(P.clientWidth/a,innerHeight*.5)+'px'"></div>`:'')+(o.pr?`<img class="pr" src="${IMG(o.pr)}" alt="">`:'')+html+(btns&&btns.length?`<div class="btns">${btns.map((b,i)=>`<button class="${i?'obtn':'gbtn'}" data-i="${i}">${esc(b)}</button>`).join('')}</div>`:'');
  ov.hidden=false;m.scrollTop=0;
  m.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{ov.hidden=true;res(+b.dataset.i)});
- const f=m.querySelector('.btns button');if(f)f.focus();
+ const f=m.querySelector('.btns button');if(f){try{f.focus({preventScroll:true})}catch(e){}}m.scrollTop=0;requestAnimationFrame(()=>{m.scrollTop=0});
 })}
 
 /* ---------- narrator ---------- */
