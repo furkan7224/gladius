@@ -1946,6 +1946,8 @@ function start(data){
 
 
 
+
+
 /* ==== PREMIUM 1.1 BAŞLANGIÇ (scripts/inject_premium.py) ==== */
 /* Gladius 1.1 · Premium, mağaza ürünleri ve reklamlar
    Ana oyun betiğinden SONRA yüklenir; ana betiğin global fonksiyonlarını sarar.
@@ -2095,7 +2097,7 @@ pickRender=function(){custApply(null);_pickRender.apply(this,arguments);const gr
  b.onclick=async()=>{if(!isPrem()){await premStore('premium');if(!isPrem())return}creator()};gr.prepend(b)};
 function face(i){return FACES.length?FACES[i%FACES.length]:null}
 /* miğfersiz portre: ten × saç × sakal (img/prem/f_<ten>_<saç>_<sakal>.webp); seti olmayan ten buğdaya düşer */
-const FACESKIN=['bugday'];
+const FACESKIN=['acik','bugday','esmer','koyu'];
 function facePic(c){if(!c)return null;const sk=FACESKIN.includes(c.skin)?c.skin:'bugday';return `img/prem/f_${sk}_${c.hair||'kisa'}_${c.beard||'kirli'}.webp`}
 const SKIN=[{k:'acik',n:L('Açık','Fair'),c:[226,180,149]},{k:'bugday',n:L('Buğday','Wheat'),c:null,sw:'#c58d66'},{k:'esmer',n:L('Esmer','Olive'),c:[158,104,70]},{k:'koyu',n:L('Koyu','Dark'),c:[92,58,38]}];
 const RED=[{k:'kirmizi',n:L('Kırmızı','Red'),c:null,sw:'#b3191d'},{k:'siyah',n:L('Siyah','Black'),c:[40,40,44]},{k:'altin',n:L('Altın','Gold'),c:[222,170,58]},{k:'beyaz',n:L('Beyaz','White'),c:[236,232,224]},{k:'mavi',n:L('Lacivert','Navy'),c:[44,70,165]},{k:'mor',n:L('Mor','Purple'),c:[104,40,128]}];
