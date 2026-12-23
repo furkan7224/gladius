@@ -85,8 +85,8 @@ VERLOC = {
               'promotionalText': 'Choose a gladiator, give him your name, feed him, train him and rise to the top of a 20-gladiator league on the sand of the Colosseum.',
               'supportUrl': SITE, 'marketingUrl': SITE},
 }
-WHATSNEW = {'tr': '• YENİ: Efsane Gladyatör premium: kendi savaşçını yarat (2,20 m’ye kadar boy, dövmeler, lakap, dövüş tarzı), Ölüm Lejyonu zırhı ve alevli Ölüm Vuruşu\n• Mağazaya altın paketleri, Reklamsız Paket ve Başlangıç Paketi\n• İsteğe bağlı ödüllü reklamlar: zafer ödülünü ikiye katla, +25 enerji\n• Hata düzeltmeleri ve iyileştirmeler',
-            'en-US': '• NEW: Legendary Gladiator premium: create your own warrior (up to 2.20 m tall, tattoos, nickname, fighting style), Death Legion armour and the flaming Death Blow\n• Gold packs, No-Ads Pack and Starter Pack in the store\n• Optional rewarded ads: double your victory reward, +25 energy\n• Bug fixes and improvements'}
+WHATSNEW = {'tr': '• Efsane Gladyatör: savaşçını yaratırken ten, saç ve sakal seçimine göre miğfersiz portren canlı değişiyor\n• Kendi savaşçın artık boks, güreş ve yer dövüşlerinde de Ölüm Lejyonu zırhıyla dövüşüyor\n• Ana ekranda savaşçının portresiyle yeni Efsane Gladyatör kartı\n• Hata düzeltmeleri ve iyileştirmeler',
+            'en-US': '• Legendary Gladiator: your helmetless portrait now updates live as you pick skin, hair and beard\n• Your own warrior now fights in Death Legion armour in boxing, wrestling and ground fights too\n• New Legendary Gladiator card with your warrior\'s portrait on the home screen\n• Bug fixes and improvements'}
 SHOTS = {'tr': 'magaza/ios/tr/*.jpg', 'en-US': 'magaza/ios/en/*.jpg'}
 SHOT_TYPE = os.environ.get('SHOT_TYPE', 'APP_IPHONE_67')
 
