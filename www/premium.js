@@ -119,8 +119,8 @@ setTimeout(()=>{try{if(S)applyAll()}catch(e){}},800);
    Özel gladyatör ligdeki 0. sıranın (Felix “Çaylak”) yerini alır; tanımı kariyerde S.cust içinde saklanır.
    Görsel set: Ölüm Lejyonu Murmillo (CSPR). Gemini kareleri gelene kadar mevcut Murmillo seti (gM/uM) kullanılır. */
 const SLOT=0,FELIX={...GL[SLOT],ph:{...GL[SLOT].ph}};
-const CSPR={spr:'gZ',u:'uM',tat:'gZt',tatU:'uM'};   /* Ölüm Lejyonu seti (img/atlas/duel_gZ, img/lg/gZ); dövmeli set eklenince tat:'gZt' */
-try{SPRSZ.gZ=SPRSZ.gZt=[614,689];UFOR.gZ=UFOR.gZt='uM'}catch(e){}   /* yeni atlaslar eklenince: gZ/uZ (zırhlı) · gZt/uZt (dövmeli) */
+const CSPR={spr:'gZ',u:'uZ',tat:'gZt',tatU:'uZ'};   /* Ölüm Lejyonu seti (img/atlas/duel_gZ, img/lg/gZ); dövmeli set eklenince tat:'gZt' */
+try{SPRSZ.gZ=SPRSZ.gZt=[614,689];UFOR.gZ=UFOR.gZt='uZ'}catch(e){}   /* yeni atlaslar eklenince: gZ/uZ (zırhlı) · gZt/uZt (dövmeli) */
 const FACES=[];  /* 'prem/f1'… Gemini yüzleri eklenince doldurulacak */
 const ORIG=EN?['Rome','Gaul','Germania','Thrace','Hispania','Britannia','Nubia','Egypt','Greece','Cappadocia','Dacia','Carthage','Syria','Scythia']
  :['Roma','Galya','Germania','Trakya','Hispania','Britannia','Nubya','Mısır','Yunanistan','Kapadokya','Dakya','Kartaca','Suriye','İskit'];
@@ -138,7 +138,7 @@ function custDef(c){const h=c.h,kg=c.kg,bmi=kg/((h/100)**2);
 function custApply(c){Object.assign(GL[SLOT],FELIX,{ph:{...FELIX.ph}});if(c)Object.assign(GL[SLOT],custDef(c))}
 /* yüklenen kariyer özel savaşçıyla mı? */
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.cust&&x.me===SLOT)custApply(x.cust)}catch(e){}
-const _start=start;start=function(data){const r=_start.apply(this,arguments);try{custApply(S&&S.cust&&S.me===SLOT?S.cust:null)}catch(e){}return r};
+const _start=start;start=function(data){const r=_start.apply(this,arguments);try{custApply(S&&S.cust&&S.me===SLOT?S.cust:null);if(S&&S.cust&&S.me===SLOT&&S.u!==CSPR.u){S.u=CSPR.u;save()}}catch(e){}return r};
 /* seçim ekranı: 21. kart */
 const _pickRender=pickRender;
 pickRender=function(){custApply(null);_pickRender.apply(this,arguments);const gr=document.querySelector('.pkgrid');if(!gr)return;
