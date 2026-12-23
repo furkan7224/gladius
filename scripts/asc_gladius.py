@@ -102,7 +102,7 @@ REVIEW_NOTES = ("GLADIUS: Gladyatör Arena Ligi is a single-player gladiator man
                 "All characters are fictional; Roman emperors appear only as historical background. Combat is stylised sword and wrestling fights without gore.")
 
 AGE = {  # yalnızca API'nin döndürdüğü alanlar gönderilir
-    'violenceRealistic': 'FREQUENT_OR_INTENSE',
+    'violenceRealistic': 'INFREQUENT_OR_MILD',  # kansız, hafif, grafik olmayan dövüş -> 13+
     'violenceCartoonOrFantasy': 'NONE',
     'violenceRealisticProlongedGraphicOrSadistic': 'NONE',
     'gunsOrOtherWeapons': 'FREQUENT_OR_INTENSE',
@@ -170,9 +170,9 @@ def setup_app_info():
     iid = info['id']
     call('PATCH', f'/v1/appInfos/{iid}', {'data': {'type': 'appInfos', 'id': iid, 'relationships': {
         'primaryCategory': {'data': {'type': 'appCategories', 'id': 'GAMES'}},
-        'primarySubcategoryOne': {'data': {'type': 'appCategories', 'id': 'GAMES_SIMULATION'}},
-        'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': 'GAMES_ROLE_PLAYING'}}}}}, soft=True)
-    log('Kategori: Oyunlar › Simülasyon, Rol Yapma')
+        'primarySubcategoryOne': {'data': {'type': 'appCategories', 'id': 'GAMES_ROLE_PLAYING'}},
+        'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': 'GAMES_SIMULATION'}}}}}, soft=True)
+    log('Kategori: Oyunlar › Rol Yapma, Simülasyon')
     locs = {l['attributes']['locale']: l for l in call('GET', f'/v1/appInfos/{iid}/appInfoLocalizations')['data']}
     for loc, attrs in INFO.items():
         if loc in locs:
