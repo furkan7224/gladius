@@ -144,9 +144,11 @@ def log(*a):
 
 def app_info():
     infos = call('GET', f'/v1/apps/{APP_ID}/appInfos')['data']
-    for i in infos:  # düzenlenebilir olan
-        if i['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', None) or \
-           i['attributes'].get('state') in ('PREPARE_FOR_SUBMISSION', 'REJECTED', None):
+    canli = ('READY_FOR_SALE', 'READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_INFO', 'ACCEPTED')
+    for i in infos:  # düzenlenebilir olan (canlı olmayan)
+        a = i['attributes']
+        log('appInfo', i['id'][:8], a.get('state'), a.get('appStoreState'))
+        if a.get('state') not in canli and a.get('appStoreState') not in canli:
             return i
     return infos[0]
 
