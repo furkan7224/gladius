@@ -40,7 +40,7 @@ function applyPremium(){if(!S||!ENT.premium)return;lifeInit();
  save()}
 function applyStarter(){if(!S||!ENT.baslangic||S.startGiven)return;lifeInit();S.startGiven=1;S.money+=1000;S.up.oda=1;if(S.home<1)S.home=1;S.armr.manica=1;save()}
 function applyAdfree(){if(!S||!ENT.reklamsiz||S.adGiven)return;S.adGiven=1;S.money+=1000;save()}
-function applyAll(){applyPremium();applyStarter();applyAdfree();try{if(S){renderTop();renderSide();renderDay()}}catch(e){}}
+function applyAll(){applyPremium();applyStarter();applyAdfree();try{if(S&&view!=='title'){renderTop();renderSide();renderDay()}}catch(e){}}
 /* mağazadan kendiliğinden gelen ya da geri yüklenen alımlar */
 window.IAPGrant=function(key){const P=PROD[key];if(!P)return;
  if(P.non){if(ENT[key])return;ENT[key]=1;entSave();applyAll();try{toast(L('Satın alma etkinleştirildi','Purchase activated'))}catch(e){}return}
